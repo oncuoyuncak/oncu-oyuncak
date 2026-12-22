@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oncuoyuncak.com/sitemap.xml
