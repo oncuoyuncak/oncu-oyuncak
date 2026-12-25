@@ -154,7 +154,7 @@ async function normalizeFile(file){
     const canvas=document.createElement("canvas");canvas.width=canvas.height=1000;
     const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw Error("Fotoğraf düzenleyicisi açılamadı.");
     ctx.fillStyle="#fff";ctx.fillRect(0,0,1000,1000);ctx.imageSmoothingQuality="high";
-    const scale=Math.min(940/w,940/h,1);const dw=Math.max(1,Math.round(w*scale)),dh=Math.max(1,Math.round(h*scale));
+    const scale=Math.min(940/w,940/h);const dw=Math.max(1,Math.round(w*scale)),dh=Math.max(1,Math.round(h*scale));
     ctx.drawImage(bitmap,Math.round((1000-dw)/2),Math.round((1000-dh)/2),dw,dh);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.88));
     if(!blob||blob.size>5*MB)throw Error("Fotoğraf WebP biçimine dönüştürülemedi.");
