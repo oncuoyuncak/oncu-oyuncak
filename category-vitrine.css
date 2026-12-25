@@ -68,12 +68,12 @@ body .age-shop .age-grid .age-tile:nth-of-type(3){--oc-age:#45d336;--oc-age-ligh
 body .age-shop .age-grid .age-tile:nth-of-type(4){--oc-age:#f76ab6;--oc-age-light:#ffc1e1}
 body .age-shop .age-grid .age-tile:nth-of-type(5){--oc-age:#ff9d0a;--oc-age-light:#ffce76}
 body .age-shop .age-grid .age-tile:nth-of-type(6){--oc-age:#b96af0;--oc-age-light:#e2b5ff}
-body .age-shop .age-grid .age-tile:nth-of-type(1)>.oc-age-photo{background-image:url("assets/age/0-12-ay-fil.jpg");background-size:contain!important}
-body .age-shop .age-grid .age-tile:nth-of-type(2)>.oc-age-photo{background-image:url("assets/age/1-2-yas-ilk-adim.jpg");background-size:100% auto!important;background-position:center 60%!important}
-body .age-shop .age-grid .age-tile:nth-of-type(3)>.oc-age-photo{background-image:url("assets/age/3-5-yas-paw-patrol.jpg");background-size:160% auto!important;background-position:100% 62%!important}
-body .age-shop .age-grid .age-tile:nth-of-type(4)>.oc-age-photo{background-image:url("assets/age/6-9-yas-lego.jpg");background-size:contain!important}
-body .age-shop .age-grid .age-tile:nth-of-type(5)>.oc-age-photo{background-image:url("assets/age/10-12-yas-paten.jpg");background-size:123% auto!important;background-position:0% 72%!important}
-body .age-shop .age-grid .age-tile:nth-of-type(6)>.oc-age-photo{background-image:url("assets/age/13-plus-yas-pelus.jpg");background-size:cover!important;background-position:center!important}
+body .age-shop .age-grid .age-tile:nth-of-type(1)>.oc-age-photo{background-image:url("/assets/age/0-12-ay-fil.jpg")!important;background-size:contain!important}
+body .age-shop .age-grid .age-tile:nth-of-type(2)>.oc-age-photo{background-image:url("/assets/age/1-2-yas-ilk-adim.jpg")!important;background-size:100% auto!important;background-position:center 60%!important}
+body .age-shop .age-grid .age-tile:nth-of-type(3)>.oc-age-photo{background-image:url("/assets/age/3-5-yas-paw-patrol.jpg")!important;background-size:160% auto!important;background-position:100% 62%!important}
+body .age-shop .age-grid .age-tile:nth-of-type(4)>.oc-age-photo{background-image:url("/assets/age/6-9-yas-lego.jpg")!important;background-size:contain!important}
+body .age-shop .age-grid .age-tile:nth-of-type(5)>.oc-age-photo{background-image:url("/assets/age/10-12-yas-paten.jpg")!important;background-size:123% auto!important;background-position:0% 72%!important}
+body .age-shop .age-grid .age-tile:nth-of-type(6)>.oc-age-photo{background-image:url("/assets/age/13-plus-yas-pelus.jpg")!important;background-size:cover!important;background-position:center!important}
 @media(min-width:650px){body .age-shop .age-grid .age-tile{min-height:114px!important;padding:10px 11px 10px 15px!important}body .age-shop .age-grid .age-tile>span{font-size:19px!important}}
 @media(min-width:1000px){body .age-shop .age-grid .age-tile{min-height:144px!important;padding:10px 12px 10px 20px!important;border-radius:25px!important}body .age-shop .age-grid .age-tile>span{font-size:23px!important}}
 @media(max-width:355px){body .age-shop .age-grid .age-tile{padding:6px!important;gap:3px!important;min-height:82px!important}body .age-shop .age-grid .age-tile>span{font-size:12px!important}}
