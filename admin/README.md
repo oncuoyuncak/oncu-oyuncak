@@ -1,19 +1,12 @@
-# Öncü Oyuncak Yönetim Paneli — ilk sürüm
+# Öncü Oyuncak Yönetim Paneli — V1
 
-Bu dal, mevcut ana sayfayı veya ürünleri değiştirmez. Yönetim paneli `admin/` altında hazırlanmıştır.
+- Admin panel: `/admin/` (Turkish, responsive).
+- Supabase public catalogue: `store_products`; owner membership: `store_admins`.
+- Product photos: public `store-product-images` bucket, with admin-only upload and 5 MB/type limits.
+- Project database migration `create_oncu_store_admin_and_products` applied; owner account verified and authorized. Never put passwords or service-role/secret keys in GitHub.
+- Access policy tests: public can see only published products; an unauthorised authenticated account cannot add products; owner can add and update. Tests ran in rollback transactions. Security advisor reported leaked-password protection disabled (review Auth settings). Public signup is still enabled at provider level; public signups cannot become admins. Disable new signups in Auth settings.
+- `store-catalog.js` reads published products and adds non-destructive storefront sections to the home and matching categories. Existing product and cart code remains unchanged. New product enquiries currently go to WhatsApp; new products are not integrated with the legacy cart. Existing catalogue migration, checkout/payment, sales and order tools are future work.
+- Panel sessions are in-memory only. Refresh requires sign-in. Product photos are public; do not upload private documents.
+- Real owner sign-in and actual file upload still need end-to-end testing by owner; never ask owner to share password.
 
-## Üretime geçmeden önce
-
-1. Yeni bir Supabase projesi oluşturun (mevcut sistemlerden ayrı olmalı). Plan ve ücret kullanıcı tarafından onaylanmalıdır.
-2. `backend/admin-schema.sql` dosyasını bir kez uygulayın. Bu şema sadece yetkili yöneticiye ürün yazma ve fotoğraf yükleme izni verir.
-3. Authentication ayarlarında açık kayıt özelliğini kapatın; mağaza sahibinin hesabını Auth üzerinden güvenli biçimde oluşturun, e-posta adresini doğrulayın ve güçlü şifreyi yalnızca kendisi belirlesin.
-4. Auth kullanıcısının UUID'sini doğrulayın; sadece bu kullanıcıyı `public.store_admins` tablosuna ekleyin.
-5. `admin/app.js` içindeki CONFIG alanına proje URL'sini ve **public publishable key** değerini ekleyin. Gizli anahtar, service-role key veya yönetici şifresi hiçbir zaman GitHub'da saklanmamalı.
-6. Yetkisiz bir hesapla ürün ekleme, güncelleme ve depolama yazma işlemlerinin engellendiğini test edin. Yetkili hesapla giriş, ekleme, fotoğraf yükleme, düzenleme, arşiv ve negatif testleri gerçekleştirin. Fotoğraf dosyaları kamuya açık ürün görselleri içindir; özel kişisel belge yüklemeyin.
-7. Mevcut katalog verisini ayrı yedekleyin, ürünleri uyumlu olarak taşıyın ve mağaza vitrinini veritabanına bağlayın. Eski kataloğu silmeyin. Doğrulama sonrası ana dala birleştirin.
-
-## Durum
-
-Panel arayüzü, ürün CRUD (silmek yerine arşivleme), çoklu fotoğraf yükleme, fiyat, indirim, kategori ve stok alanları kodlandı. Backend ve canlı mağaza bağlantısı henüz oluşturulmadı. Sipariş, ödeme, satış istatistikleri ve ayrı kategori tablosu sonraki aşamalardır. Paneldeki "Yayına hazır" durumu mağazada görünürlük garantisi değildir.
-
-Oturum tarayıcıda kalıcı saklanmaz; yenilemede tekrar giriş gerekir. Ürün fotoğrafları yayın için tasarlanmış herkese açık bir depoda tutulur.
+For a new independent project, use `backend/admin-schema.sql` once, create and verify the owner account, add its UUID to `public.store_admins`, and update only the public project URL and publishable key in the client files. No secrets belong in a frontend.
