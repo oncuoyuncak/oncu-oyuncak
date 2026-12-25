@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 // Only the project's PUBLIC publishable key belongs here. Never use a service-role or secret key.
-const CONFIG = { url: "", publishableKey: "" };
+const CONFIG = { url: "https://cbmufpzupfpvegsejack.supabase.co", publishableKey: "sb_publishable_TkH7CvBLfw9Uz0-5TKGzNA_Yv2yLKUp" };
 const BUCKET = "store-product-images";
 const $ = id => document.getElementById(id);
 const form = $("productForm");
