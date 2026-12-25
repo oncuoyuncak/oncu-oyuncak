@@ -1,12 +1,11 @@
 -- Apply once to a NEW Supabase project for Öncü Oyuncak.
-begin;
 create table public.store_admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 alter table public.store_admins enable row level security;
-revoke all on public.store_admins from anon, authenticated;
+revoke all on public.store_admins from public, anon, authenticated;
 grant select on public.store_admins to authenticated;
-create policy "admins can see their own membership" on public.store_admins for select to authenticated using (user_id = auth.uid());
+create policy "admins can see their own membership" on public.store_admins for select to authenticated using (user_id = (select auth.uid()));
 
 create table public.store_products (
   id uuid primary key default gen_random_uuid(),
@@ -25,25 +24,24 @@ create table public.store_products (
   updated_at timestamptz not null default now()
 );
 alter table public.store_products enable row level security;
-revoke all on public.store_products from anon, authenticated;
+revoke all on public.store_products from public, anon, authenticated;
 grant select on public.store_products to anon, authenticated;
 grant insert, update on public.store_products to authenticated;
 create policy "read published products" on public.store_products for select to anon, authenticated using (status = 'published');
-create policy "admin reads products" on public.store_products for select to authenticated using (exists (select 1 from public.store_admins a where a.user_id = auth.uid()));
-create policy "admin adds products" on public.store_products for insert to authenticated with check (exists (select 1 from public.store_admins a where a.user_id = auth.uid()));
-create policy "admin updates products" on public.store_products for update to authenticated using (exists (select 1 from public.store_admins a where a.user_id = auth.uid())) with check (exists (select 1 from public.store_admins a where a.user_id = auth.uid()));
+create policy "admin reads products" on public.store_products for select to authenticated using (exists (select 1 from public.store_admins a where a.user_id = (select auth.uid())));
+create policy "admin adds products" on public.store_products for insert to authenticated with check (exists (select 1 from public.store_admins a where a.user_id = (select auth.uid())));
+create policy "admin updates products" on public.store_products for update to authenticated using (exists (select 1 from public.store_admins a where a.user_id = (select auth.uid()))) with check (exists (select 1 from public.store_admins a where a.user_id = (select auth.uid())));
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('store-product-images','store-product-images',true, 5242880, array['image/jpeg','image/png','image/webp','image/avif']);
 create policy "admin uploads product images" on storage.objects for insert to authenticated with check (
-  bucket_id = 'store-product-images' and exists (select 1 from public.store_admins a where a.user_id = auth.uid()) and (storage.foldername(name))[1] = auth.uid()::text
+  bucket_id = 'store-product-images' and exists (select 1 from public.store_admins a where a.user_id = (select auth.uid())) and (storage.foldername(name))[1] = (select auth.uid())::text
 );
 create policy "admin lists product images" on storage.objects for select to authenticated using (
-  bucket_id = 'store-product-images' and exists (select 1 from public.store_admins a where a.user_id = auth.uid())
+  bucket_id = 'store-product-images' and exists (select 1 from public.store_admins a where a.user_id = (select auth.uid()))
 );
 create policy "admin removes own product images" on storage.objects for delete to authenticated using (
-  bucket_id = 'store-product-images' and exists (select 1 from public.store_admins a where a.user_id = auth.uid()) and (storage.foldername(name))[1] = auth.uid()::text
+  bucket_id = 'store-product-images' and exists (select 1 from public.store_admins a where a.user_id = (select auth.uid())) and (storage.foldername(name))[1] = (select auth.uid())::text
 );
-commit;
 -- After creating the owner's account in Auth (no public signup), grant only that verified UUID:
 -- insert into public.store_admins(user_id) values ('OWNER_AUTH_USER_UUID');
