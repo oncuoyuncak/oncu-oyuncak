@@ -122,3 +122,7 @@ body .age-shop .age-grid .age-tile {min-height:104px!important}
 @media(min-width:650px){body .age-shop .age-grid .age-tile{min-height:124px!important}}
 @media(min-width:1000px){body .age-shop .age-grid .age-tile{min-height:154px!important}}
 @media(max-width:355px){body .age-shop .age-grid .age-tile{min-height:86px!important}}
+
+/* Single coherent lifestyle photography for plush and outdoor categories. */
+#kategoriler .oc-category-photo.oc-lifestyle-photo{display:block!important;position:relative;overflow:hidden;isolation:isolate;background-image:none!important;background-color:transparent!important;padding:0!important}
+#kategoriler .oc-lifestyle-photo img{display:block;width:100%!important;height:100%!important;min-width:0;min-height:0;object-fit:cover!important;object-position:center center;margin:0;filter:none!important;clip-path:none!important;mix-blend-mode:normal!important;border-radius:inherit}
