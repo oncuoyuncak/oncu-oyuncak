@@ -1,0 +1,124 @@
+/* Approved Öncü 3D navigation artwork. Real links, labels and cart count remain intact. */
+header.head .head-tools{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+  align-items:start;
+}
+header.head .head-tools .head-icon{
+  border:0!important;
+  border-radius:12px;
+  padding:5px 1px 7px!important;
+  align-items:center!important;
+  justify-content:center;
+  gap:5px;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  color:white;
+  font-size:clamp(11px,3vw,14px);
+  font-weight:700;
+  line-height:1.2;
+  text-align:center;
+}
+header.head .head-tools #menuIcon{padding:5px 1px 7px!important;align-items:center!important}
+header.head .head-tools .head-icon > span{
+  width:auto!important;
+  max-width:100%;
+  white-space:nowrap;
+}
+header.head .head-tools .head-icon .oc-nav-3d{
+  display:block;
+  width:clamp(48px,13.5vw,76px);
+  aspect-ratio:196 / 164;
+  object-fit:cover;
+  border-radius:24%;
+  flex:none;
+  box-shadow:0 4px 8px #8d000026;
+}
+header.head .head-tools .head-icon:hover{
+  background:#fff0;
+}
+header.head .head-tools .head-icon:hover .oc-nav-3d,
+body>main.wrap>.quick-categories a:hover{
+  transform:translateY(-2px);
+}
+header.head .head-tools .head-icon:focus-visible{
+  outline:2px solid #fff;
+  outline-offset:2px;
+}
+body>main.wrap>.quick-categories{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  max-width:1020px;
+  width:100%;
+  gap:clamp(5px,1.1vw,14px);
+  margin:0 auto;
+  padding:clamp(10px,2vw,23px) 4px clamp(16px,2.2vw,27px);
+  background:transparent;
+  border-radius:0;
+  overflow:visible;
+  scroll-snap-type:none;
+  align-items:stretch;
+}
+body>main.wrap>.quick-categories a{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:0;
+  min-width:0;
+  background:var(--oc-quick-bg);
+  border-radius:clamp(12px,3.2vw,26px);
+  overflow:hidden;
+  padding:0 0 clamp(8px,2vw,16px);
+  font-size:clamp(10px,2.85vw,17px);
+  font-weight:750;
+  line-height:1.15;
+  color:#18234d;
+  text-align:center;
+  box-shadow:0 2px 6px #1a235008;
+}
+body>main.wrap>.quick-categories a[data-quick="Yeni Gelenler"]{--oc-quick-bg:#efd7f7}
+body>main.wrap>.quick-categories a[data-quick="İndirimli Ürünler"]{--oc-quick-bg:#fdd5d9}
+body>main.wrap>.quick-categories a[data-quick="Çok Satanlar"]{--oc-quick-bg:#fdeac5}
+body>main.wrap>.quick-categories a[data-quick="Sürpriz Paketler"]{--oc-quick-bg:#d2ebfb}
+body>main.wrap>.quick-categories a[data-quick="LEGO"]{--oc-quick-bg:#fdebbf}
+body>main.wrap>.quick-categories .quick-circle{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  overflow:hidden;
+}
+body>main.wrap>.quick-categories .quick-circle .oc-quick-3d{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+body>main.wrap>.quick-categories .oc-quick-label{
+  display:block;
+  width:100%;
+  padding:2px 1px 0;
+  overflow-wrap:normal;
+}
+body>main.wrap>.quick-categories a:focus-visible{
+  outline:2px solid #19254e;
+  outline-offset:2px;
+}
+header.head .head-tools .oc-nav-3d,body>main.wrap>.quick-categories a{
+  transition:transform .18s ease;
+}
+@media(max-width:360px){
+  header.head .head-tools{gap:2px}
+  header.head .head-tools .head-icon{font-size:10.5px}
+  body>main.wrap>.quick-categories{gap:4px;padding-inline:2px}
+  body>main.wrap>.quick-categories a{font-size:9.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  header.head .head-tools .oc-nav-3d,body>main.wrap>.quick-categories a{transition:none;transform:none!important}
+}
