@@ -216,19 +216,22 @@
   function drawCategory(){
     if(!activePath)return;
     const target=document.querySelector("#ocCatalog .oc-list-body");if(!target)return;
-    if(activePath.startsWith(prefix)){searchResults(target,activePath.slice(prefix.length));return;}
+    const searching=activePath.startsWith(prefix),q=searching?activePath.slice(prefix.length):"";
     const ageList=window.OC_CATEGORIES?.ageGroups||[],age=ageList.find(a=>normalized(a)===normalized(activePath));
     const quick=quickCollections.get(normalized(activePath));
-    const list=products.filter(p=>matches(p,activePath));
-    if((age||quick)&&typeof window.ocDrawAgeCatalogue==="function"){
-      if((age&&matches(legacy,age))||quick?.legacy)list.push(legacy);
+    const list=searching?hits(q):products.filter(p=>matches(p,activePath));
+    if((searching||age||quick)&&typeof window.ocDrawAgeCatalogue==="function"){
+      if(!searching&&((age&&matches(legacy,age))||quick?.legacy))list.push(legacy);
       const items=[...new Map(list.map(p=>[p.id,p])).values()];
-      window.ocDrawAgeCatalogue({target,name:age||activePath,title:quick?.title,campaignIcon:quick?.icon,initialSort:quick?.sort,emptyText:quick?"Bu kategoriye henüz ürün eklenmedi.":undefined,items,loaded:ready,failed,actions:{
+      window.ocDrawAgeCatalogue({target,name:age||activePath,title:searching?"Arama sonuçları: "+q:quick?.title,campaignIcon:quick?.icon,initialSort:quick?.sort,emptyText:searching?"Aramanıza uygun ürün bulunamadı.":quick?"Bu kategoriye henüz ürün eklenmedi.":undefined,items,loaded:ready,failed,actions:{
         open:p=>p.legacy?window.showMagly():detail(p),
         add:(p,status)=>p.legacy?window.addMagly():addProduct(p,status),
         image:p=>p.legacy?"/IMG_5414.webp":imageURL(p.images?.[0])
-      }});return;
+      }});
+      if(searching){const group=make("div","oc-search-chips");cats(q).forEach(p=>group.append(button("",p.join(" / "),()=>window.ocCatalog(p.join(" / "),false))));if(group.children.length)target.querySelector(".oc-age-products-grid")?.before(group);}
+      return;
     }
+    if(searching){searchResults(target,q);return;}
     if(!ready)return;
     target.querySelector(".oc-live-products")?.remove();
     if(list.length){for(const p of target.querySelectorAll(":scope > p"))if(p.textContent==="Bu kategoriye henüz ürün eklenmedi.")p.hidden=true;target.append(section(list,"Ürünler"));}
