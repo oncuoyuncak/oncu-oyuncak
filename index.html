@@ -54,4 +54,87 @@ body>main.wrap,.head>.wrap,.nav>.wrap{width:min(1480px,calc(100% - 100px))}
 .age-grid .age-tile i{font-size:40px!important}
 }
 @media(max-width:600px){html body{background-size:290px 242px!important}body>main.wrap>.quick-categories{padding-inline:4px}}
-</style><link rel="stylesheet" href="/category-vitrine.css?v=20261226d"><script src="/store-catalog.js" defer></script></body></html>
+</style><link rel="stylesheet" href="/category-vitrine.css?v=20261226d"><script src="/store-catalog.js" defer></script><style id="oc-winter-snow-style">
+header.head > .oc-winter-snow{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:2;pointer-events:none;background:transparent}
+@media(prefers-reduced-motion:reduce){header.head > .oc-winter-snow{display:none}}
+</style><script id="oc-winter-snow-script">
+(() => {
+  "use strict";
+  const header = document.querySelector("header.head");
+  if (!header || header.querySelector(".oc-winter-snow")) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const canvas = document.createElement("canvas");
+  canvas.className = "oc-winter-snow";
+  canvas.setAttribute("aria-hidden", "true");
+  header.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) { canvas.remove(); return; }
+  const random = (a,b) => a + Math.random() * (b-a);
+  const flakes = [];
+  let w=0, h=0, ratio=1, protectedAreas=[], frame=0, previous=0;
+  function measure() {
+    const rect=header.getBoundingClientRect();
+    w=rect.width; h=rect.height;
+    ratio=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(w*ratio);
+    canvas.height=Math.round(h*ratio);
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    protectedAreas=Array.from(header.querySelectorAll(".brand-row .logo,.brand-since,.head-icon,.search,.contact-head"))
+      .map(el=>el.getBoundingClientRect())
+      .filter(r=>r.width>0&&r.height>0)
+      .map(r=>({left:r.left-rect.left-3,right:r.right-rect.left+3,top:r.top-rect.top-3,bottom:r.bottom-rect.top+3}));
+    const count=Math.min(80,Math.max(38,Math.round(w*h/3300)));
+    while(flakes.length<count) flakes.push(makeFlake(true));
+    flakes.length=count;
+  }
+  function makeFlake(initial) {
+    return {x:random(0,Math.max(w,1)),y:initial?random(0,Math.max(h,1)):-14,
+      size:random(2.8,7.5),speed:random(13,34),drift:random(5,16),
+      phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),spin:random(-.25,.25),alpha:random(.66,.98)};
+  }
+  function crystal(f,x,y,fade) {
+    ctx.save();ctx.translate(x,y);ctx.rotate(f.angle);
+    ctx.strokeStyle="rgba(255,255,255,"+(f.alpha*fade)+")";
+    ctx.lineWidth=f.size>5?1.05:.78;ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.beginPath();
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3, r=f.size;
+      const dx=Math.cos(a),dy=Math.sin(a);
+      ctx.moveTo(0,0);ctx.lineTo(dx*r,dy*r);
+      for(const side of [-1,1]){
+        const b=a+side*.68;
+        ctx.moveTo(dx*r*.57,dy*r*.57);
+        ctx.lineTo(dx*r*.57+Math.cos(b)*r*.32,dy*r*.57+Math.sin(b)*r*.32);
+      }
+    }
+    ctx.stroke();ctx.restore();
+  }
+  function draw(now) {
+    frame=0;
+    if(reduced.matches||document.hidden||!w||!h){previous=0;return;}
+    const dt=previous?Math.min((now-previous)/1000,.045):0;previous=now;
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<flakes.length;i++){
+      let f=flakes[i];f.y+=f.speed*dt; f.phase+=dt*.85; f.angle+=f.spin*dt;
+      if(f.y>h+12){f=flakes[i]=makeFlake(false);}
+      const x=f.x+Math.sin(f.phase)*f.drift, y=f.y, r=f.size+2;
+      if(protectedAreas.some(a=>x+r>a.left&&x-r<a.right&&y+r>a.top&&y-r<a.bottom)) continue;
+      const fade=Math.min(1,Math.max(0,(h-y)/Math.max(18,h*.36)));
+      if(fade>0) crystal(f,x,y,fade);
+    }
+    frame=requestAnimationFrame(draw);
+  }
+  function update() {
+    if(frame) cancelAnimationFrame(frame);
+    frame=0;previous=0;measure();
+    if(!reduced.matches&&!document.hidden&&w&&h) frame=requestAnimationFrame(draw);
+  }
+  if("ResizeObserver" in window) new ResizeObserver(update).observe(header);
+  window.addEventListener("resize",update,{passive:true});
+  window.addEventListener("load",update,{once:true});
+  document.addEventListener("visibilitychange",update);
+  if(reduced.addEventListener) reduced.addEventListener("change",update);
+  else if(reduced.addListener) reduced.addListener(update);
+  update();
+})();
+</script></body></html>
