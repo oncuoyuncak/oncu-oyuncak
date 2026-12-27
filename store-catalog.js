@@ -3,7 +3,7 @@
   "use strict";
   const base="https://cbmufpzupfpvegsejack.supabase.co", key="sb_publishable_TkH7CvBLfw9Uz0-5TKGzNA_Yv2yLKUp", money=new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"});
   const home=document.querySelector("body > main.wrap"); if(!home)return;
-  let products=[], activePath="", ready=false;
+  let products=[], activePath="", ready=false, failed=false;
   const make=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;};
   const imageURL=p=>typeof p==="string"&&/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/.test(p)?base+"/storage/v1/object/public/store-product-images/"+p:"";
   const style=make("style");
@@ -141,20 +141,38 @@
     if(target.startsWith(normalized("Markalar")+" / ")&&normalized(p.brand)===target.slice(normalized("Markalar")+" / ".length))return true;
     return false;
   }
-  function drawCategory(){if(!ready||!activePath)return;const target=document.querySelector("#ocCatalog .oc-list-body");if(!target)return;target.querySelector(".oc-live-products")?.remove();const list=products.filter(p=>matches(p,activePath));if(list.length){for(const p of target.querySelectorAll(":scope > p"))if(p.textContent==="Bu kategoriye henüz ürün eklenmedi.")p.hidden=true;target.append(section(list,"Ürünler"));}}
+  function drawCategory(){
+    if(!activePath)return;
+    const target=document.querySelector("#ocCatalog .oc-list-body");if(!target)return;
+    const ageList=window.OC_CATEGORIES?.ageGroups||[],age=ageList.find(a=>normalized(a)===normalized(activePath));
+    const list=products.filter(p=>matches(p,activePath));
+    if(age&&typeof window.ocDrawAgeCatalogue==="function"){
+      // Magly is the existing non-panel product; retain its 3+ catalogue placement.
+      const legacy={id:"magly",legacy:true,name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,gender:"unisex",popularity_priority:0,bestseller_priority:0};
+      if(ageList.indexOf(age)>=2)list.push(legacy);
+      window.ocDrawAgeCatalogue({target,name:age,items:list,loaded:ready,failed,actions:{
+        open:p=>p.legacy?window.showMagly():detail(p),
+        add:(p,status)=>p.legacy?window.addMagly():addProduct(p,status),
+        image:p=>p.legacy?"/IMG_5414.webp":imageURL(p.images?.[0])
+      }});return;
+    }
+    if(!ready)return;
+    target.querySelector(".oc-live-products")?.remove();
+    if(list.length){for(const p of target.querySelectorAll(":scope > p"))if(p.textContent==="Bu kategoriye henüz ürün eklenmedi.")p.hidden=true;target.append(section(list,"Ürünler"));}
+  }
   if(typeof window.ocCatalog==="function"){const old=window.ocCatalog;window.ocCatalog=function(name,...args){const result=old.call(this,name,...args);activePath=String(name||"");drawCategory();return result;};}
   async function run(){
     try {
       for(let from=0;;from+=500){
-        const endpoint=base+"/rest/v1/store_products?select=id,name,brand,category,subcategory,description,price,sale_price,stock,images,age_groups&status=eq.published&order=created_at.desc,id.desc&limit=500&offset="+from;
+        const endpoint=base+"/rest/v1/store_products?select=id,name,brand,category,subcategory,description,price,sale_price,stock,images,age_groups,gender,popularity_priority,bestseller_priority,created_at&status=eq.published&order=created_at.desc,id.desc&limit=500&offset="+from;
         const response=await fetch(endpoint,{cache:"no-store",headers:{apikey:key,Accept:"application/json"}});
         if(!response.ok)throw Error("catalog "+response.status);
         const batch=await response.json();if(!Array.isArray(batch))throw Error("invalid catalog");products.push(...batch);if(batch.length<500)break;
       }
       ready=true;
       for(const [id,n] of cartItems){const p=products.find(p=>p.id===id);if(!p||p.stock<=0)cartItems.delete(id);else cartItems.set(id,Math.min(n,p.stock));}persistCart();window.ocRefreshLegacyCart?.();
-      if(products.length){const newSection=section(products.slice(0,16),"Yeni Ürünler"); const anchor=document.getElementById("magly-feature")||home.querySelector(".hero");if(anchor)anchor.after(newSection);else home.prepend(newSection);drawCategory();}
-    }catch(e){console.warn("Yeni ürün kataloğu şu anda yüklenemedi.");}
+      if(products.length){const newSection=section(products.slice(0,16),"Yeni Ürünler"); const anchor=document.getElementById("magly-feature")||home.querySelector(".hero");if(anchor)anchor.after(newSection);else home.prepend(newSection);}drawCategory();
+    }catch(e){failed=true;drawCategory();console.warn("Yeni ürün kataloğu şu anda yüklenemedi.");}
     finally{window.ocStoreCatalogueLoaded=true;window.dispatchEvent(new Event("oc:catalogue-ready"));}
   }
   run();

@@ -5,6 +5,7 @@ const CONFIG = { url: "https://cbmufpzupfpvegsejack.supabase.co", publishableKey
 const BUCKET = "store-product-images";
 const $ = id => document.getElementById(id);
 const form = $("productForm");
+const genderLabels = {unspecified:"Belirtilmedi",boy:"Erkek",girl:"Kız",unisex:"Kız-Erkek"};
 const labels = {draft:"Taslak", published:"Yayında", archived:"Arşiv"};
 // Store categories are shared with the customer navigation, including nested levels.
 const taxonomy = window.OC_CATEGORIES ? {...window.OC_CATEGORIES.tree, Markalar:window.OC_CATEGORIES.brands} : {};
@@ -88,6 +89,8 @@ function edit(row=null, scroll=false) {
   if(row) {
     for (const key of ["name","brand","sku","description","price","stock","status"]) form.elements[key].value=row[key]??"";
     form.elements.sale.value=row.sale_price??"";
+    form.elements.gender.value=Object.hasOwn(genderLabels,row.gender)?row.gender:"unspecified";
+    for(const key of ["popularity_priority","bestseller_priority"])form.elements[key].value=row[key]??0;
   }
   setCategories(row?.category||"",row?.subcategory||"");setAges(row?.age_groups||[]);syncSaveLabel();
   refreshThumbs(); if(typeof selectMode==="function"){selectMode("Manual");$("sourceLink").value="";$("barcodeSearch").value="";$("googleImages").hidden=true;} if(scroll)$("editor").scrollIntoView({behavior:"smooth",block:"start"});
@@ -98,14 +101,14 @@ function draw() {
   $("outOfStock").textContent=products.filter(p=>p.status!=="archived"&&p.stock===0).length;
   const query=$("search").value.trim().toLocaleLowerCase("tr");
   const status=$("filter").value;
-  const list=products.filter(p=>(!status||p.status===status)&&[p.name,p.brand,p.sku,p.category,p.subcategory,...(p.age_groups||[])].join(" ").toLocaleLowerCase("tr").includes(query));
+  const list=products.filter(p=>(!status||p.status===status)&&[p.name,p.brand,p.sku,p.category,p.subcategory,genderLabels[p.gender],...(p.age_groups||[])].join(" ").toLocaleLowerCase("tr").includes(query));
   const root=$("products");root.replaceChildren();
   if(!list.length){root.append(node("p","empty","Henüz gösterilecek ürün yok."));return;}
   list.forEach(p=>{
     const line=node("article","product"), url=imageURL(p.images?.[0]);
     if(url){const img=node("img");img.src=url;img.alt="";img.loading="lazy";line.append(img);}
     else line.append(node("div","placeholder"));
-    const detail=node("div");detail.append(node("strong","",p.name),node("small","",[p.category,...(p.age_groups||[])].join(" · ")+" · "+money.format(p.sale_price??p.price)+" · "+p.stock+" adet"),node("span","pill "+p.status,labels[p.status]||""));
+    const detail=node("div");detail.append(node("strong","",p.name),node("small","",[p.category,...(p.age_groups||[]),genderLabels[p.gender]||"Belirtilmedi"].join(" · ")+" · "+money.format(p.sale_price??p.price)+" · "+p.stock+" adet"),node("span","pill "+p.status,labels[p.status]||""));
     const btn=node("button","btn","Düzenle");btn.type="button";btn.addEventListener("click",()=>edit(p,true));line.append(detail,btn);root.append(line);
   });
 }
@@ -290,7 +293,7 @@ $("barcodeLookup").addEventListener("click",async()=>{
 form.addEventListener("submit",async e=>{
   e.preventDefault();if(!user||busy||!form.reportValidity())return;
   const f=form.elements;
-  const row={name:f.name.value.trim(),brand:f.brand.value.trim(),sku:f.sku.value.trim(),category:f.category.value.trim(),subcategory:f.subcategory.value.trim(),age_groups:selectedAges(),description:f.description.value.trim(),price:Number(f.price.value),sale_price:f.sale.value===""?null:Number(f.sale.value),stock:Number(f.stock.value),status:f.status.value,updated_at:new Date().toISOString()};
+  const row={name:f.name.value.trim(),brand:f.brand.value.trim(),sku:f.sku.value.trim(),category:f.category.value.trim(),subcategory:f.subcategory.value.trim(),age_groups:selectedAges(),gender:f.gender.value,popularity_priority:Number(f.popularity_priority.value),bestseller_priority:Number(f.bestseller_priority.value),description:f.description.value.trim(),price:Number(f.price.value),sale_price:f.sale.value===""?null:Number(f.sale.value),stock:Number(f.stock.value),status:f.status.value,updated_at:new Date().toISOString()};
   if(!row.name||!row.category||!Number.isFinite(row.price)||row.price<0||!Number.isInteger(row.stock)||row.stock<0||row.sale_price!==null&&(!Number.isFinite(row.sale_price)||row.sale_price<0||row.sale_price>row.price)){message("Ürün bilgilerini, fiyat ve stok değerlerini kontrol edin.","err");return;}
   const uploaded=[];let attempted=false;setBusy(true);
   try{
