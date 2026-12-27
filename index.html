@@ -89,13 +89,13 @@ header.head > .oc-winter-snow{position:absolute;inset:0;display:block;width:100%
   }
   function makeFlake(initial) {
     return {x:random(0,Math.max(w,1)),y:initial?random(0,Math.max(h,1)):-14,
-      size:random(2.0,5.7),speed:random(16,36),drift:random(4,13),
+      size:random(1.6,4.4),speed:random(16,36),drift:random(4,13),
       phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),spin:random(-.25,.25),alpha:random(.9,1)};
   }
   function crystal(f,x,y,fade) {
     ctx.save();ctx.translate(x,y);ctx.rotate(f.angle);
     ctx.strokeStyle="rgba(255,255,255,"+(f.alpha*fade)+")";
-    ctx.lineWidth=f.size>4?1.15:.95;ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.lineWidth=f.size>3.3?1.02:.82;ctx.lineCap="round";ctx.lineJoin="round";
     ctx.beginPath();
     for(let i=0;i<6;i++){
       const a=i*Math.PI/3, r=f.size;
