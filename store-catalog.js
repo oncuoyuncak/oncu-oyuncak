@@ -159,7 +159,7 @@
     ["LEGO",{title:"LEGO Ürünleri",icon:"bricks",sort:"popular",legacy:false}],
     ["LEGO Ürünleri",{title:"LEGO Ürünleri",icon:"bricks",sort:"popular",legacy:false}]
   ].map(([label,options])=>[normalized(label),options]));
-  const legacy={id:"magly",legacy:true,brand:"MAGLY",name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,age_groups:["3-5 Yaş","6-9 Yaş"],gender:"unisex",popularity_priority:0,bestseller_priority:0};
+  const legacy={id:"magly",legacy:true,brand:"MAGLY",category:"Hobi",subcategory:"Manyetik Setler",name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,age_groups:["3-5 Yaş","6-9 Yaş"],gender:"unisex",popularity_priority:0,bestseller_priority:0};
   window.ocAddLegacyProductInfo=el=>{const info=el?.querySelector(".mp-info");if(info&&!info.querySelector(".oc-product-data"))info.insertBefore(productData(legacy),info.querySelector("details"));};
   const lego=s=>/^lego(?:®|™|\s|$)/.test(normalized(s));
   function matches(p,path){
@@ -220,10 +220,10 @@
     const ageList=window.OC_CATEGORIES?.ageGroups||[],age=ageList.find(a=>normalized(a)===normalized(activePath));
     const quick=quickCollections.get(normalized(activePath));
     const list=searching?hits(q):products.filter(p=>matches(p,activePath));
-    if((searching||age||quick)&&typeof window.ocDrawAgeCatalogue==="function"){
-      if(!searching&&((age&&matches(legacy,age))||quick?.legacy))list.push(legacy);
+    if(typeof window.ocDrawAgeCatalogue==="function"){
+      if(!searching&&(matches(legacy,activePath)||quick?.legacy))list.push(legacy);
       const items=[...new Map(list.map(p=>[p.id,p])).values()];
-      window.ocDrawAgeCatalogue({target,name:age||activePath,title:searching?"Arama sonuçları: "+q:quick?.title,campaignIcon:quick?.icon,initialSort:quick?.sort,emptyText:searching?"Aramanıza uygun ürün bulunamadı.":quick?"Bu kategoriye henüz ürün eklenmedi.":undefined,items,loaded:ready,failed,actions:{
+      window.ocDrawAgeCatalogue({target,name:age||activePath,title:searching?"Arama sonuçları: "+q:quick?.title||(!age?activePath.split(" / ").at(-1):undefined),campaignIcon:quick?.icon,initialSort:quick?.sort,emptyText:searching?"Aramanıza uygun ürün bulunamadı.":!age?"Bu kategoriye henüz ürün eklenmedi.":undefined,items,loaded:ready,failed,actions:{
         open:p=>p.legacy?window.showMagly():detail(p),
         add:(p,status)=>p.legacy?window.addMagly():addProduct(p,status),
         image:p=>p.legacy?"/IMG_5414.webp":imageURL(p.images?.[0])
