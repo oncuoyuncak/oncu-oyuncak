@@ -61,3 +61,11 @@ dialog.oc-age-sheet::backdrop{background:#17203888}
 @media(min-width:1400px){.oc-age-products-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:360px){.oc-age-list-heading{align-items:flex-start}.oc-age-list-heading h2{font-size:18px!important}.oc-age-result-count{font-size:11px}.oc-age-toolbar-btn{font-size:14px!important}}
 @media(prefers-reduced-motion:reduce){dialog.oc-age-sheet[open]{animation:none}}
+/* The historic generic "dialog button" rule is intended only for close icons. */
+#ocCatalog:has(.oc-age-collection){background:#f8f8fa!important}
+dialog.oc-age-sheet button{position:static!important;inset:auto!important;width:auto;height:auto;max-width:none;box-sizing:border-box}
+dialog.oc-age-sheet .oc-age-sheet-close{width:38px;height:38px;flex:0 0 38px}
+dialog.oc-age-sheet .oc-age-sheet-head,dialog.oc-age-sheet .oc-age-sheet-footer{flex:0 0 auto}
+dialog.oc-age-sheet .oc-age-sheet-body{flex:1 1 auto}
+dialog.oc-age-sheet .oc-age-sheet-footer button{width:100%;min-height:46px;height:auto;white-space:nowrap}
+dialog.oc-age-sheet .oc-age-sort-choice{width:100%;min-height:47px}
