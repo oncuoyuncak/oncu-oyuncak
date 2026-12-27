@@ -68,7 +68,7 @@
     const grid=make("div","oc-age-products-grid");
     const filterLabel=make("span","","Filtrele"),sortLabel=make("span","","Sırala");
     const filterBtn=button("oc-age-toolbar-btn oc-age-filter-btn","",openFilters),sortBtn=button("oc-age-toolbar-btn oc-age-sort-btn","",openSort);
-    filterBtn.append(make("span","oc-age-filter-icon"),filterLabel);sortBtn.append(make("span","oc-age-sort-icon","↕"),sortLabel);
+    filterBtn.append(make("span","oc-age-filter-icon"),filterLabel);const sortIcon=make("span","oc-age-sort-icon");sortIcon.setAttribute("aria-hidden","true");sortBtn.append(sortIcon,sortLabel);
     bar.append(filterBtn,sortBtn);title.textContent=displayTitle||name+" Oyuncakları";
     if(campaignIcon){
       const current=crumb.querySelector('[aria-current="page"]');

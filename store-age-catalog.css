@@ -7,7 +7,10 @@
 #ocCatalog .oc-age-filter-btn{background:#e51c36;color:white;border:1px solid #e51c36}
 #ocCatalog .oc-age-sort-btn{background:white;color:#19254e;border:1px solid #d9dfe9}
 .oc-age-filter-icon{width:18px;height:19px;display:inline-block;background:currentColor;clip-path:polygon(0 0,100% 0,100% 18%,63% 53%,63% 83%,37% 100%,37% 53%,0 18%)}
-.oc-age-sort-icon{font-size:24px;line-height:1;font-weight:450}
+.oc-age-sort-icon{display:inline-block;position:relative;width:25px;height:25px;flex:0 0 25px;background:linear-gradient(currentColor,currentColor) 6px 3px/1.6px 16px no-repeat,linear-gradient(currentColor,currentColor) 18px 6px/1.6px 16px no-repeat}
+.oc-age-sort-icon::before,.oc-age-sort-icon::after{content:"";position:absolute;width:8px;height:8px;box-sizing:border-box;transform:rotate(45deg)}
+.oc-age-sort-icon::before{top:3px;left:3px;border-top:1.6px solid currentColor;border-left:1.6px solid currentColor}
+.oc-age-sort-icon::after{bottom:3px;left:15px;border-bottom:1.6px solid currentColor;border-right:1.6px solid currentColor}
 .oc-age-list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 15px}
 #ocCatalog .oc-age-list-heading h2{color:#19254e;margin:0;font-size:clamp(19px,3.8vw,27px);font-weight:750;line-height:1.3}
 .oc-age-result-count{color:#657084;flex-shrink:0;font-size:13px;white-space:nowrap}
