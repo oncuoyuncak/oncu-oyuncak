@@ -55,11 +55,13 @@
     const cart=button("oc-age-cart-button",p.legacy||p.stock>0?"Sepete Ekle":"Stokta Yok",()=>actions.add(p,status));cart.disabled=!p.legacy&&!(p.stock>0);
     card.append(open,costs,status,cart);return card;
   }
-  window.ocDrawAgeCatalogue=({target,name,title:displayTitle,initialSort="popular",emptyText="Bu yaş grubuna henüz ürün eklenmedi.",items,loaded,failed,actions})=>{
+  window.ocDrawAgeCatalogue=({target,name,title:displayTitle,campaignIcon,initialSort="popular",emptyText="Bu yaş grubuna henüz ürün eklenmedi.",items,loaded,failed,actions})=>{
     dismiss();
     const state=states.get(name)||{...empty(),sort:initialSort};states.set(name,state);
     target.classList.add("oc-age-collection");
-    const title=target.querySelector(":scope > h2, :scope > .oc-age-list-heading > h2"),crumb=target.querySelector(":scope > .oc-crumb");
+    target.classList.toggle("oc-quick-collection",Boolean(campaignIcon));
+    if(campaignIcon)target.dataset.campaign=campaignIcon;else delete target.dataset.campaign;
+    const title=target.querySelector(":scope > h2, :scope > .oc-age-list-heading h2"),crumb=target.querySelector(":scope > .oc-crumb");
     if(!title||!crumb)return;
     for(const child of [...target.children])if(child!==title&&child!==crumb)child.remove();
     const bar=make("div","oc-age-toolbar"),heading=make("div","oc-age-list-heading"),count=make("span","oc-age-result-count");count.setAttribute("role","status");
@@ -67,7 +69,14 @@
     const filterLabel=make("span","","Filtrele"),sortLabel=make("span","","Sırala");
     const filterBtn=button("oc-age-toolbar-btn oc-age-filter-btn","",openFilters),sortBtn=button("oc-age-toolbar-btn oc-age-sort-btn","",openSort);
     filterBtn.append(make("span","oc-age-filter-icon"),filterLabel);sortBtn.append(make("span","oc-age-sort-icon","↕"),sortLabel);
-    bar.append(filterBtn,sortBtn);title.textContent=displayTitle||name+" Oyuncakları";heading.append(title,count);target.append(bar,heading,grid);
+    bar.append(filterBtn,sortBtn);title.textContent=displayTitle||name+" Oyuncakları";
+    if(campaignIcon){
+      const current=crumb.querySelector('[aria-current="page"]');
+      if(current)current.textContent=displayTitle||name;
+      const icon=make("img","oc-quick-heading-icon");icon.src="/assets/nav-3d/"+campaignIcon+".webp";icon.alt="";icon.width=76;icon.height=76;icon.decoding="async";
+      const words=make("div","oc-quick-heading-text");words.append(title,count);
+      heading.append(icon,words);target.append(heading,bar,grid);
+    }else{heading.append(title,count);target.append(bar,heading,grid);}
     function draw(){
       const list=ordered(matching(items,state),state);
       const applied=state.genders.length+state.ranges.length+Number(state.min!==""||state.max!=="");

@@ -126,12 +126,12 @@
   function paths(branch,prefix=[]){const entries=Array.isArray(branch)?branch.map(x=>[x,[]]):Object.entries(branch||{});return entries.flatMap(([name,children])=>{const path=[...prefix,name];return [path,...paths(children,path)];});}
   // Campaign collections share the same product grid and one product identity.
   const quickCollections=new Map([
-    ["Yeni Gelenler",{title:"Yeni Gelenler",sort:"newest",legacy:true}],
-    ["İndirimli Ürünler",{title:"İndirimli Ürünler",sort:"popular",legacy:true}],
-    ["Çok Satanlar",{title:"Çok Satanlar",sort:"bestsellers",legacy:true}],
-    ["Sürpriz Paketler",{title:"Sürpriz Paketler",sort:"popular",legacy:false}],
-    ["LEGO",{title:"LEGO Ürünleri",sort:"popular",legacy:false}],
-    ["LEGO Ürünleri",{title:"LEGO Ürünleri",sort:"popular",legacy:false}]
+    ["Yeni Gelenler",{title:"Yeni Gelenler",icon:"new",sort:"newest",legacy:true}],
+    ["İndirimli Ürünler",{title:"İndirimli Ürünler",icon:"discount",sort:"popular",legacy:true}],
+    ["Çok Satanlar",{title:"Çok Satanlar",icon:"bestseller",sort:"bestsellers",legacy:true}],
+    ["Sürpriz Paketler",{title:"Sürpriz Paketler",icon:"surprise",sort:"popular",legacy:false}],
+    ["LEGO",{title:"LEGO Ürünleri",icon:"bricks",sort:"popular",legacy:false}],
+    ["LEGO Ürünleri",{title:"LEGO Ürünleri",icon:"bricks",sort:"popular",legacy:false}]
   ].map(([label,options])=>[normalized(label),options]));
   const legacy={id:"magly",legacy:true,name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,age_groups:["3-5 Yaş","6-9 Yaş"],gender:"unisex",popularity_priority:0,bestseller_priority:0};
   const lego=s=>/^lego(?:®|™|\s|$)/.test(normalized(s));
@@ -164,7 +164,7 @@
     if((age||quick)&&typeof window.ocDrawAgeCatalogue==="function"){
       if((age&&matches(legacy,age))||quick?.legacy)list.push(legacy);
       const items=[...new Map(list.map(p=>[p.id,p])).values()];
-      window.ocDrawAgeCatalogue({target,name:age||activePath,title:quick?.title,initialSort:quick?.sort,emptyText:quick?"Bu kategoriye henüz ürün eklenmedi.":undefined,items,loaded:ready,failed,actions:{
+      window.ocDrawAgeCatalogue({target,name:age||activePath,title:quick?.title,campaignIcon:quick?.icon,initialSort:quick?.sort,emptyText:quick?"Bu kategoriye henüz ürün eklenmedi.":undefined,items,loaded:ready,failed,actions:{
         open:p=>p.legacy?window.showMagly():detail(p),
         add:(p,status)=>p.legacy?window.addMagly():addProduct(p,status),
         image:p=>p.legacy?"/IMG_5414.webp":imageURL(p.images?.[0])

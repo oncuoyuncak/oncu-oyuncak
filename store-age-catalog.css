@@ -69,3 +69,47 @@ dialog.oc-age-sheet .oc-age-sheet-head,dialog.oc-age-sheet .oc-age-sheet-footer{
 dialog.oc-age-sheet .oc-age-sheet-body{flex:1 1 auto}
 dialog.oc-age-sheet .oc-age-sheet-footer button{width:100%;min-height:46px;height:auto;white-space:nowrap}
 dialog.oc-age-sheet .oc-age-sort-choice{width:100%;min-height:47px}
+
+/* A compact branded heading for the five campaign shortcuts; ages are unchanged. */
+#ocCatalog .oc-quick-collection{
+  --oc-campaign-bg:#f5ebfc;--oc-campaign-line:#e6d6f5;--oc-campaign-ink:#564279;
+}
+#ocCatalog .oc-quick-collection[data-campaign="discount"]{--oc-campaign-bg:#fff0f1;--oc-campaign-line:#f6d5da;--oc-campaign-ink:#a72c42}
+#ocCatalog .oc-quick-collection[data-campaign="bestseller"]{--oc-campaign-bg:#fff8e7;--oc-campaign-line:#f7e4b7;--oc-campaign-ink:#8b6019}
+#ocCatalog .oc-quick-collection[data-campaign="surprise"]{--oc-campaign-bg:#eaf6fd;--oc-campaign-line:#d0e7f7;--oc-campaign-ink:#28658c}
+#ocCatalog .oc-quick-collection[data-campaign="bricks"]{--oc-campaign-bg:#fff8df;--oc-campaign-line:#f5e4ad;--oc-campaign-ink:#84601d}
+#ocCatalog .oc-quick-collection .oc-crumb{
+  display:flex;align-items:center;gap:9px;
+  width:fit-content;max-width:100%;padding:8px 12px;margin:2px 0 14px;
+  background:#fff;border:1px solid #e5e9f0;border-radius:12px;
+  font-size:12px;line-height:1.4;white-space:nowrap;overflow-x:auto;
+}
+#ocCatalog .oc-quick-collection .oc-crumb a{color:#657084;font-weight:600;flex:none}
+#ocCatalog .oc-quick-collection .oc-crumb .oc-sep{color:#a1aabd;font-size:17px;font-weight:500}
+#ocCatalog .oc-quick-collection .oc-crumb [aria-current="page"]{color:#19254e!important;font-weight:750!important}
+#ocCatalog .oc-quick-collection .oc-age-list-heading{
+  display:flex;align-items:center;justify-content:flex-start;gap:14px;
+  padding:14px 16px;margin:0 0 16px;min-height:98px;
+  background:linear-gradient(105deg,var(--oc-campaign-bg),#fff 100%);
+  border:1px solid var(--oc-campaign-line);border-radius:20px;
+  box-shadow:0 4px 14px #19254e06;
+}
+#ocCatalog .oc-quick-collection .oc-quick-heading-icon{
+  width:76px;height:76px;flex:0 0 76px;object-fit:cover;border-radius:17px;
+}
+#ocCatalog .oc-quick-collection .oc-quick-heading-text{min-width:0;display:flex;flex-direction:column;gap:5px}
+#ocCatalog .oc-quick-collection .oc-quick-heading-text h2{
+  text-align:left;color:#19254e;font-size:clamp(23px,5.7vw,34px);
+  font-weight:800;line-height:1.13;letter-spacing:-.65px;margin:0;overflow-wrap:anywhere;
+}
+#ocCatalog .oc-quick-collection .oc-age-result-count{font-size:13px;color:var(--oc-campaign-ink);font-weight:600}
+#ocCatalog .oc-quick-collection .oc-age-toolbar{margin-bottom:18px}
+@media(max-width:360px){
+  #ocCatalog .oc-quick-collection .oc-age-list-heading{gap:10px;padding:12px;min-height:84px}
+  #ocCatalog .oc-quick-collection .oc-quick-heading-icon{width:60px;height:60px;flex-basis:60px}
+  #ocCatalog .oc-quick-collection .oc-quick-heading-text h2{font-size:21px!important}
+}
+@media(min-width:700px){
+  #ocCatalog .oc-quick-collection .oc-age-list-heading{gap:18px;padding:16px 20px;}
+  #ocCatalog .oc-quick-collection .oc-quick-heading-icon{width:84px;height:84px;flex-basis:84px}
+}
