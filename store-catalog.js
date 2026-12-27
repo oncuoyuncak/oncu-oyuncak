@@ -182,9 +182,37 @@
     if(target.startsWith(normalized("Markalar")+" / ")&&normalized(p.brand)===target.slice(normalized("Markalar")+" / ".length))return true;
     return false;
   }
+
+  const fold=v=>String(v||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
+  const match=(v,q)=>fold(q).trim().split(/\s+/).every(t=>fold(v).includes(t));
+  const cats=q=>paths(taxonomy).filter(p=>match(p.join(" "),q));
+  const hits=q=>[...products,legacy].filter(p=>match([p.name,p.brand,p.category,p.subcategory,p.sku,p.description].join(" "),q));
+  const prefix="Arama: ";
+  function searchResults(target,q){
+    target.replaceChildren();
+    const group=make("div","oc-search-chips");cats(q).forEach(p=>group.append(button("",p.join(" / "),()=>window.ocCatalog(p.join(" / "),false))));target.append(group);
+    const items=hits(q);if(items.some(p=>p.legacy)){const b=button("oc-search-hit","Magly Manyetik Yapı Blokları – 72 Parça",()=>window.showMagly());target.append(b);}
+    const live=items.filter(p=>!p.legacy);if(live.length)target.append(section(live,"Arama sonuçları"));
+    if(!items.length&&!group.children.length)target.append(make("p","",ready?"Sonuç bulunamadı.":failed?"Katalog yüklenemedi.":"Ürünler yükleniyor…"));
+  }
+  const form=document.getElementById("searchform"),input=document.getElementById("search");
+  if(form&&input){
+    const panel=make("div","oc-search-panel");panel.hidden=true;document.body.append(panel);
+    const css=make("style");css.textContent=".oc-search-panel{position:fixed;z-index:10000;background:#fff;color:#444;border-radius:12px;box-shadow:0 8px 30px #0003;padding:14px;overflow:auto}.oc-search-panel[hidden]{display:none!important}.oc-search-panel h3{font-size:16px;margin:12px 0 8px}.oc-search-chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px}.oc-search-chips button,.oc-search-all{border:0;background:#e90000;color:white;border-radius:9px;padding:9px 12px;font:inherit}.oc-search-hit{display:flex;align-items:center;gap:10px;width:100%;background:white;border:0;border-bottom:1px solid #eee;text-align:left;padding:10px;color:#333;font:inherit}.oc-search-hit img{width:44px;height:44px;object-fit:contain}.oc-search-close{display:block;margin-left:auto;background:white;border:0;font-weight:bold;color:#555}";document.head.append(css);
+    let recent=[];try{recent=JSON.parse(localStorage.getItem("ocSearchRecent")||"[]");if(!Array.isArray(recent))recent=[];}catch{}
+    function save(q){recent=[q,...recent.filter(x=>x!==q)].slice(0,8);try{localStorage.setItem("ocSearchRecent",JSON.stringify(recent));}catch{}}
+    function close(){panel.hidden=true;input.setAttribute("aria-expanded","false");}
+    function place(){const r=form.getBoundingClientRect();panel.style.left=Math.max(8,r.left)+"px";panel.style.top=(r.bottom+5)+"px";panel.style.width=Math.min(r.width,innerWidth-16)+"px";panel.style.maxHeight=Math.max(90,Math.min(480,innerHeight-r.bottom-14))+"px";}
+    function submit(q){q=q.trim();if(!q)return;save(q);input.value=q;close();input.blur();window.ocCatalog(prefix+q,false);}
+    function chips(title,values){if(!values.length)return;panel.append(make("h3","",title));const g=make("div","oc-search-chips");values.forEach(q=>g.append(button("",q,()=>submit(q))));panel.append(g);}
+    function draw(){panel.replaceChildren(button("oc-search-close","KAPAT",close));const q=input.value.trim();if(!q){chips("Son Aramalarınız",recent);chips("Önerilen Aramalar",["Magly","Araba","LEGO","Barbie","Peluş","Puzzle"]);}else{const h=hits(q),c=cats(q);if(h.length){panel.append(make("h3","","Ürünler"));h.slice(0,6).forEach(p=>{const b=button("oc-search-hit","",()=>{save(q);close();input.blur();p.legacy?window.showMagly():window.ocNavigateProduct(p.id);});const u=p.legacy?"/IMG_5414.webp":imageURL(p.images?.[0]);if(u){const i=make("img");i.src=u;i.alt="";b.append(i);}b.append(make("span","",p.name));panel.append(b);});}if(c.length){panel.append(make("h3","","Kategoriler"));c.slice(0,6).forEach(p=>panel.append(button("oc-search-hit",p.join(" / "),()=>{save(q);close();input.blur();window.ocCatalog(p.join(" / "),false);})));}if(!h.length&&!c.length)panel.append(make("p","",ready?"Sonuç bulunamadı.":"Katalog yükleniyor…"));panel.append(button("oc-search-all","Tüm sonuçları göster",()=>submit(q)));}panel.hidden=false;input.setAttribute("aria-expanded","true");place();}
+    input.autocomplete="off";input.addEventListener("focus",draw);input.addEventListener("input",e=>{e.stopImmediatePropagation();draw();},true);form.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation();submit(input.value);},true);document.addEventListener("pointerdown",e=>{if(!panel.contains(e.target)&&!form.contains(e.target))close();});input.addEventListener("keydown",e=>{if(e.key==="Escape")close();});window.addEventListener("resize",()=>{if(!panel.hidden)place();});window.addEventListener("scroll",()=>{if(!panel.hidden)place();},{passive:true});window.addEventListener("oc:catalogue-ready",()=>{if(!panel.hidden)draw();});
+  }
+
   function drawCategory(){
     if(!activePath)return;
     const target=document.querySelector("#ocCatalog .oc-list-body");if(!target)return;
+    if(activePath.startsWith(prefix)){searchResults(target,activePath.slice(prefix.length));return;}
     const ageList=window.OC_CATEGORIES?.ageGroups||[],age=ageList.find(a=>normalized(a)===normalized(activePath));
     const quick=quickCollections.get(normalized(activePath));
     const list=products.filter(p=>matches(p,activePath));
