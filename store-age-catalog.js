@@ -55,9 +55,9 @@
     const cart=button("oc-age-cart-button",p.legacy||p.stock>0?"Sepete Ekle":"Stokta Yok",()=>actions.add(p,status));cart.disabled=!p.legacy&&!(p.stock>0);
     card.append(open,costs,status,cart);return card;
   }
-  window.ocDrawAgeCatalogue=({target,name,items,loaded,failed,actions})=>{
+  window.ocDrawAgeCatalogue=({target,name,title:displayTitle,initialSort="popular",emptyText="Bu yaş grubuna henüz ürün eklenmedi.",items,loaded,failed,actions})=>{
     dismiss();
-    const state=states.get(name)||empty();states.set(name,state);
+    const state=states.get(name)||{...empty(),sort:initialSort};states.set(name,state);
     target.classList.add("oc-age-collection");
     const title=target.querySelector(":scope > h2, :scope > .oc-age-list-heading > h2"),crumb=target.querySelector(":scope > .oc-crumb");
     if(!title||!crumb)return;
@@ -67,17 +67,17 @@
     const filterLabel=make("span","","Filtrele"),sortLabel=make("span","","Sırala");
     const filterBtn=button("oc-age-toolbar-btn oc-age-filter-btn","",openFilters),sortBtn=button("oc-age-toolbar-btn oc-age-sort-btn","",openSort);
     filterBtn.append(make("span","oc-age-filter-icon"),filterLabel);sortBtn.append(make("span","oc-age-sort-icon","↕"),sortLabel);
-    bar.append(filterBtn,sortBtn);title.textContent=name+" Oyuncakları";heading.append(title,count);target.append(bar,heading,grid);
+    bar.append(filterBtn,sortBtn);title.textContent=displayTitle||name+" Oyuncakları";heading.append(title,count);target.append(bar,heading,grid);
     function draw(){
       const list=ordered(matching(items,state),state);
       const applied=state.genders.length+state.ranges.length+Number(state.min!==""||state.max!=="");
       filterLabel.textContent=applied?"Filtrele · "+applied:"Filtrele";
-      sortLabel.textContent=state.sort==="popular"?"Sırala":sorts.find(([key])=>key===state.sort)[1];
+      sortLabel.textContent=state.sort===initialSort?"Sırala":sorts.find(([key])=>key===state.sort)[1];
       count.textContent=(!loaded&&!failed?"Yükleniyor…":number.format(list.length)+" ürün bulundu");
       grid.replaceChildren();
       list.forEach(p=>grid.append(productCard(p,actions)));
       if(failed)grid.append(make("p","oc-age-empty","Ürün listesi tam yüklenemedi. Sayfayı yenileyip tekrar deneyin."));
-      else if(loaded&&!list.length)grid.append(make("p","oc-age-empty",applied?"Seçilen filtrelere uygun ürün bulunamadı.":"Bu yaş grubuna henüz ürün eklenmedi."));
+      else if(loaded&&!list.length)grid.append(make("p","oc-age-empty",applied?"Seçilen filtrelere uygun ürün bulunamadı.":emptyText));
     }
     function openFilters(){
       let draft=copy(state);

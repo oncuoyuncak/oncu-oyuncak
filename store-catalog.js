@@ -124,11 +124,25 @@
   const normalized=s=>String(s||"").trim().toLocaleLowerCase("tr-TR");
   const taxonomy=window.OC_CATEGORIES?{...window.OC_CATEGORIES.tree,Markalar:window.OC_CATEGORIES.brands}:{};
   function paths(branch,prefix=[]){const entries=Array.isArray(branch)?branch.map(x=>[x,[]]):Object.entries(branch||{});return entries.flatMap(([name,children])=>{const path=[...prefix,name];return [path,...paths(children,path)];});}
+  // Campaign collections share the same product grid and one product identity.
+  const quickCollections=new Map([
+    ["Yeni Gelenler",{title:"Yeni Gelenler",sort:"newest",legacy:true}],
+    ["İndirimli Ürünler",{title:"İndirimli Ürünler",sort:"popular",legacy:true}],
+    ["Çok Satanlar",{title:"Çok Satanlar",sort:"bestsellers",legacy:true}],
+    ["Sürpriz Paketler",{title:"Sürpriz Paketler",sort:"popular",legacy:false}],
+    ["LEGO",{title:"LEGO Ürünleri",sort:"popular",legacy:false}],
+    ["LEGO Ürünleri",{title:"LEGO Ürünleri",sort:"popular",legacy:false}]
+  ].map(([label,options])=>[normalized(label),options]));
+  const legacy={id:"magly",legacy:true,name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,age_groups:["3-5 Yaş","6-9 Yaş"],gender:"unisex",popularity_priority:0,bestseller_priority:0};
+  const lego=s=>/^lego(?:®|™|\s|$)/.test(normalized(s));
   function matches(p,path){
     const target=normalized(path), root=normalized(p.category), sub=normalized(p.subcategory);
     if((window.OC_CATEGORIES?.ageGroups||[]).some(age=>normalized(age)===target))return (p.age_groups||[]).some(age=>normalized(age)===target)||root===target;
     if(target===normalized("Yeni Gelenler"))return true;
-    if([normalized("İndirimli Ürünler"),normalized("Özel Fiyatlı Ürünler")].includes(target))return p.sale_price!==null&&Number(p.sale_price)<Number(p.price);
+    if([normalized("İndirimli Ürünler"),normalized("Özel Fiyatlı Ürünler")].includes(target))return discounted(p);
+    if(target===normalized("Çok Satanlar"))return Number(p.bestseller_priority)>0||root===target||sub.split(" / ").includes(target);
+    if(target===normalized("Sürpriz Paketler"))return root===target||sub.split(" / ").includes(target)||/sürpriz\s+paket/.test(normalized(p.name));
+    if([normalized("LEGO"),normalized("LEGO Ürünleri")].includes(target))return lego(p.brand)||lego(p.category)||root===normalized("Markalar")&&sub.split(" / ").some(lego);
     if(!root)return false;
     if(target===root)return true;
     if(sub){
@@ -145,12 +159,12 @@
     if(!activePath)return;
     const target=document.querySelector("#ocCatalog .oc-list-body");if(!target)return;
     const ageList=window.OC_CATEGORIES?.ageGroups||[],age=ageList.find(a=>normalized(a)===normalized(activePath));
+    const quick=quickCollections.get(normalized(activePath));
     const list=products.filter(p=>matches(p,activePath));
-    if(age&&typeof window.ocDrawAgeCatalogue==="function"){
-      // Magly is a single legacy product. Its selected age groups share its existing detail and cart.
-      const legacy={id:"magly",legacy:true,name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,age_groups:["3-5 Yaş","6-9 Yaş"],gender:"unisex",popularity_priority:0,bestseller_priority:0};
-      if(matches(legacy,age))list.push(legacy);
-      window.ocDrawAgeCatalogue({target,name:age,items:list,loaded:ready,failed,actions:{
+    if((age||quick)&&typeof window.ocDrawAgeCatalogue==="function"){
+      if((age&&matches(legacy,age))||quick?.legacy)list.push(legacy);
+      const items=[...new Map(list.map(p=>[p.id,p])).values()];
+      window.ocDrawAgeCatalogue({target,name:age||activePath,title:quick?.title,initialSort:quick?.sort,emptyText:quick?"Bu kategoriye henüz ürün eklenmedi.":undefined,items,loaded:ready,failed,actions:{
         open:p=>p.legacy?window.showMagly():detail(p),
         add:(p,status)=>p.legacy?window.addMagly():addProduct(p,status),
         image:p=>p.legacy?"/IMG_5414.webp":imageURL(p.images?.[0])
