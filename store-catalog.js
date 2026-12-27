@@ -147,9 +147,9 @@
     const ageList=window.OC_CATEGORIES?.ageGroups||[],age=ageList.find(a=>normalized(a)===normalized(activePath));
     const list=products.filter(p=>matches(p,activePath));
     if(age&&typeof window.ocDrawAgeCatalogue==="function"){
-      // Magly is the existing non-panel product; retain its 3+ catalogue placement.
-      const legacy={id:"magly",legacy:true,name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,gender:"unisex",popularity_priority:0,bestseller_priority:0};
-      if(ageList.indexOf(age)>=2)list.push(legacy);
+      // Magly is a single legacy product. Its selected age groups share its existing detail and cart.
+      const legacy={id:"magly",legacy:true,name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,age_groups:["3-5 Yaş","6-9 Yaş"],gender:"unisex",popularity_priority:0,bestseller_priority:0};
+      if(matches(legacy,age))list.push(legacy);
       window.ocDrawAgeCatalogue({target,name:age,items:list,loaded:ready,failed,actions:{
         open:p=>p.legacy?window.showMagly():detail(p),
         add:(p,status)=>p.legacy?window.addMagly():addProduct(p,status),

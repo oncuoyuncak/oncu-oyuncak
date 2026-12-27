@@ -18,7 +18,13 @@ for(const age of ageGroups){
   label.append(input,document.createTextNode(age));ageRoot.append(label);
 }
 const selectedAges=()=>Array.from(ageRoot.querySelectorAll("input:checked"),input=>input.value);
-function setAges(ages=[]){ageRoot.querySelectorAll("input").forEach(input=>{input.checked=ages.includes(input.value);});}
+function syncAgeSelection(){
+  const count=selectedAges().length;
+  $("ageSelectionCount").textContent=count ? count+" yaş grubu seçildi." : "Henüz yaş grubu seçilmedi.";
+}
+ageRoot.addEventListener("change",syncAgeSelection);
+function setAges(ages=[]){ageRoot.querySelectorAll("input").forEach(input=>{input.checked=ages.includes(input.value);});syncAgeSelection();}
+syncAgeSelection();
 function categoryPaths(branch,prefix=[]){
   const entries=Array.isArray(branch)?branch.map(label=>[label,[]]):Object.entries(branch||{});
   return entries.flatMap(([label,children])=>{const path=[...prefix,label];return [path,...categoryPaths(children,path)];});
