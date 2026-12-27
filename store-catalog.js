@@ -152,6 +152,7 @@
   function paths(branch,prefix=[]){const entries=Array.isArray(branch)?branch.map(x=>[x,[]]):Object.entries(branch||{});return entries.flatMap(([name,children])=>{const path=[...prefix,name];return [path,...paths(children,path)];});}
   // Campaign collections share the same product grid and one product identity.
   const quickCollections=new Map([
+    ["Dikkat Çekenler",{title:"Dikkat Çekenler",sort:"popular",legacy:true}],
     ["Yeni Gelenler",{title:"Yeni Gelenler",icon:"new",sort:"newest",legacy:true}],
     ["İndirimli Ürünler",{title:"İndirimli Ürünler",icon:"discount",sort:"popular",legacy:true}],
     ["Çok Satanlar",{title:"Çok Satanlar",icon:"bestseller",sort:"bestsellers",legacy:true}],
@@ -166,6 +167,7 @@
     const target=normalized(path), root=normalized(p.category), sub=normalized(p.subcategory);
     if((window.OC_CATEGORIES?.ageGroups||[]).some(age=>normalized(age)===target))return (p.age_groups||[]).some(age=>normalized(age)===target)||root===target;
     if(target===normalized("Yeni Gelenler"))return true;
+    if(target===normalized("Dikkat Çekenler"))return Number(p.popularity_priority)>0||(!products.some(x=>Number(x.popularity_priority)>0)&&products.slice(0,15).includes(p))||p.legacy;
     if([normalized("İndirimli Ürünler"),normalized("Özel Fiyatlı Ürünler")].includes(target))return discounted(p);
     if(target===normalized("Çok Satanlar"))return Number(p.bestseller_priority)>0||root===target||sub.split(" / ").includes(target);
     if(target===normalized("Sürpriz Paketler"))return root===target||sub.split(" / ").includes(target)||/sürpriz\s+paket/.test(normalized(p.name));
@@ -247,7 +249,27 @@
       }
       ready=true;
       for(const [id,n] of cartItems){const p=products.find(p=>p.id===id);if(!p||p.stock<=0)cartItems.delete(id);else cartItems.set(id,Math.min(n,p.stock));}persistCart();window.ocRefreshLegacyCart?.();
-      if(products.length){const newSection=section(products.slice(0,16),"Yeni Ürünler"); const anchor=document.getElementById("magly-feature")||home.querySelector(".hero");if(anchor)anchor.after(newSection);else home.prepend(newSection);}drawCategory();
+      if(products.length){
+        const feature=document.getElementById("magly-feature"), anchor=feature||home.querySelector(".hero");
+        const fresh=section(products.slice(0,16),"Yeni Gelenler");
+        const featured=products.filter(p=>Number(p.popularity_priority)>0).sort((a,b)=>Number(b.popularity_priority)-Number(a.popularity_priority));
+        const picks=(featured.length?featured:products).slice(0,15);
+        function enhance(area,grid,title,route){
+          area.classList.add("oc-home-vitrine");grid.classList.add("oc-vitrine-track");
+          const heading=area.querySelector("h2"),bar=make("div","oc-vitrine-heading");
+          heading.before(bar);bar.append(heading);
+          bar.append(button("oc-vitrine-all","Tümünü Gör ›",()=>window.ocCatalog(route,false)));
+          const controls=make("div","oc-vitrine-controls");
+          const move=dir=>{const first=grid.firstElementChild;if(!first)return;const step=first.getBoundingClientRect().width+12;if(dir>0&&grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-4)grid.scrollTo({left:0,behavior:"smooth"});else grid.scrollBy({left:dir*step,behavior:"smooth"});};
+          for(const [dir,label] of [[-1,"‹"],[1,"›"]]){const b=button("oc-vitrine-arrow",label,()=>move(dir));b.setAttribute("aria-label",dir<0?"Önceki ürün":"Sonraki ürün");controls.append(b);}
+          area.append(controls);let pause=0;
+          for(const event of ["pointerdown","focusin","touchstart","wheel"])area.addEventListener(event,()=>{pause=Date.now()+12000;},{passive:true});
+          setInterval(()=>{const rect=area.getBoundingClientRect();if(document.hidden||Date.now()<pause||area.matches(":hover,:focus-within")||rect.bottom<0||rect.top>innerHeight||matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(grid.scrollWidth>grid.clientWidth+4)move(1);},5000);
+        }
+        if(anchor)anchor.before(fresh);else home.prepend(fresh);
+        enhance(fresh,fresh.querySelector(".oc-live-grid"),"Yeni Gelenler","Yeni Gelenler");
+        if(feature){const grid=feature.querySelector(".magly-list");if(grid){picks.forEach(p=>grid.append(card(p)));enhance(feature,grid,"Dikkat Çekenler","Dikkat Çekenler");}}
+      }drawCategory();
     }catch(e){failed=true;drawCategory();console.warn("Yeni ürün kataloğu şu anda yüklenemedi.");}
     finally{window.ocStoreCatalogueLoaded=true;window.dispatchEvent(new Event("oc:catalogue-ready"));}
   }
