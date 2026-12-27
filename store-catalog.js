@@ -52,9 +52,11 @@
     if(qty>=p.stock){if(status)status.textContent="Stok sınırına ulaşıldı.";return false;}
     setQuantity(p,qty+1);if(status)status.textContent="";window.maglyAdded?.();return true;
   }
-  function detail(p){
+  function detail(p){if(window.ocNavigateProduct)return window.ocNavigateProduct(p.id);return renderDetail(p);}
+  window.ocRenderStoreProduct=id=>{const product=products.find(p=>p.id===id);if(!product)return false;renderDetail(product);return true;};
+  function renderDetail(p){
     const previous=document.getElementById("maglyProduct");if(previous?.open)previous.close();
-    const el=make("section","oc-store-detail");el.id="maglyProduct";
+    const el=make("section","oc-store-detail");el.id="maglyProduct";el.dataset.productId=p.id;
     Object.defineProperty(el,"open",{get(){return this.hasAttribute("open");}});
     el.close=()=>{el.removeAttribute("open");el.remove();document.body.classList.remove("product-view");window.scrollTo(0,0);};
     const crumb=make("div","mp-top");
@@ -153,6 +155,7 @@
       for(const [id,n] of cartItems){const p=products.find(p=>p.id===id);if(!p||p.stock<=0)cartItems.delete(id);else cartItems.set(id,Math.min(n,p.stock));}persistCart();window.ocRefreshLegacyCart?.();
       if(products.length){const newSection=section(products.slice(0,16),"Yeni Ürünler"); const anchor=document.getElementById("magly-feature")||home.querySelector(".hero");if(anchor)anchor.after(newSection);else home.prepend(newSection);drawCategory();}
     }catch(e){console.warn("Yeni ürün kataloğu şu anda yüklenemedi.");}
+    finally{window.ocStoreCatalogueLoaded=true;window.dispatchEvent(new Event("oc:catalogue-ready"));}
   }
   run();
 })();
