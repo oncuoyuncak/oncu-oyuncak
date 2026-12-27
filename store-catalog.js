@@ -1,4 +1,4 @@
-/* Public catalogue bridge. Legacy storefront and Magly cart remain untouched. */
+/* Published catalogue, full-page product details and shared storefront cart. */
 (() => {
   "use strict";
   const base="https://cbmufpzupfpvegsejack.supabase.co", key="sb_publishable_TkH7CvBLfw9Uz0-5TKGzNA_Yv2yLKUp", money=new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"});
@@ -7,25 +7,96 @@
   const make=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;};
   const imageURL=p=>typeof p==="string"&&/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/.test(p)?base+"/storage/v1/object/public/store-product-images/"+p:"";
   const style=make("style");
-  style.textContent=".oc-live-products{margin:24px 0;padding:20px;background:#fff;border-radius:18px;border:1px solid #e6e7ef}.oc-live-products h2{font-size:25px;margin-bottom:15px}.oc-live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}.oc-live-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #e3e6ee;border-radius:13px;background:#fff}.oc-live-card img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}.oc-live-card button{border:0;border-radius:9px;padding:10px;background:#19254e;color:#fff;font-weight:700;margin-top:auto}.oc-live-card h3{font-size:15px;line-height:1.3}.oc-live-card del{font-size:13px;color:#777}.oc-live-card small{color:#59627a}.oc-live-detail{width:min(620px,92vw);max-height:90vh;overflow:auto;padding:22px;color:#19254e}.oc-live-detail h2{margin:12px 0}.oc-live-detail>button{position:static;width:auto;height:auto;background:#19254e;color:white;border:0;border-radius:8px;padding:8px 14px;font-size:15px}.oc-live-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.oc-live-photos img{width:100%;aspect-ratio:1;object-fit:contain;border:1px solid #eee;border-radius:9px}.oc-live-info{display:inline-block;background:#12834f;color:#fff;padding:12px 18px;border-radius:9px;margin-top:12px;font-weight:bold}.oc-live-detail p{white-space:pre-wrap;overflow-wrap:anywhere}.oc-live-price{font-weight:bold;font-size:18px}.oc-live-card .oc-live-price{font-size:16px}@media(max-width:520px){.oc-live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.oc-live-products{padding:12px}.oc-live-card{padding:9px}.oc-live-card h3{font-size:14px}}";
+  style.textContent=".oc-live-products{margin:24px 0;padding:20px;background:#fff;border-radius:18px;border:1px solid #e6e7ef}.oc-live-products h2{font-size:25px;margin-bottom:15px}.oc-live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}.oc-live-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #e3e6ee;border-radius:13px;background:#fff}.oc-live-card img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}.oc-live-card button{border:0;border-radius:9px;padding:10px;background:#19254e;color:#fff;font-weight:700;margin-top:auto}.oc-live-card h3{font-size:15px;line-height:1.3}.oc-live-card del{font-size:13px;color:#777}.oc-live-card small{color:#59627a}.oc-live-price{font-weight:bold;font-size:18px}.oc-live-card .oc-live-price{font-size:16px}@media(max-width:520px){.oc-live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.oc-live-products{padding:12px}.oc-live-card{padding:9px}.oc-live-card h3{font-size:14px}}";
+  style.textContent+=`#maglyProduct.oc-store-detail .mp-track{touch-action:pan-x pan-y pinch-zoom!important}
+  #maglyProduct.oc-store-detail .mp-track img{max-height:none;aspect-ratio:1;object-fit:contain}
+  #maglyProduct.oc-store-detail .mp-info{min-width:0;overflow-wrap:anywhere}
+  #maglyProduct.oc-store-detail .mp-info h2{font-size:19px!important;font-weight:650!important}
+  #maglyProduct.oc-store-detail .mp-info .oc-store-description{white-space:pre-wrap;line-height:1.65}
+  #maglyProduct.oc-store-detail .oc-live-contact{display:inline-block;margin-top:12px;color:#147747;font-weight:600;font-size:14px}
+  #maglyProduct.oc-store-detail .mp-info details[open] summary:after{transform:rotate(90deg)}
+  #maglyProduct.oc-store-detail .mp-bottom .buy:disabled{opacity:.55;cursor:not-allowed}
+  #maglyProduct.oc-store-detail .oc-no-photo{width:100%;aspect-ratio:1;display:grid;place-items:center;color:#666}
+  #maglyProduct.oc-store-detail .mp-dots:empty{display:none!important}
+  #maglyProduct.oc-store-detail .mp-info .oc-product-status:empty{display:none}
+  #cartDialog .oc-store-cart-items{display:grid;gap:12px;min-width:0}
+  #cartDialog .oc-qty button:disabled{opacity:.4;cursor:not-allowed}
+  @media(min-width:850px){#maglyProduct.oc-store-detail[open]{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start;gap:24px;padding:0 24px 110px!important}#maglyProduct.oc-store-detail .mp-top{grid-column:1/-1}#maglyProduct.oc-store-detail .mp-info{padding:22px 12px}}`;
   document.head.append(style);
   function price(el,p){if(p.sale_price!==null&&Number(p.sale_price)<Number(p.price))el.append(make("del","",money.format(p.price)),document.createTextNode(" "));el.append(make("strong","oc-live-price",money.format(p.sale_price??p.price)));}
+  // The same full-page product shell, breadcrumb and purchase bar as Magly.
+  const priceTL=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2});
+  const tl=n=>priceTL.format(Number(n))+" TL";
+  const button=(cls,label,action)=>{const b=make("button",cls,label);b.type="button";b.onclick=action;return b;};
+  const discounted=p=>p.sale_price!=null&&Number(p.sale_price)<Number(p.price);
+  const payPrice=p=>discounted(p)?Number(p.sale_price):Number(p.price);
+  const cartKey="ocStoreCartV1", cartItems=new Map();
+  try{const saved=JSON.parse(localStorage.getItem(cartKey)||"[]");if(Array.isArray(saved))for(const [id,n] of saved){if(typeof id==="string"&&Number.isSafeInteger(n)&&n>0)cartItems.set(id,n);}}catch{}
+  function persistCart(){try{localStorage.setItem(cartKey,JSON.stringify([...cartItems]));}catch{}}
+  function setQuantity(p,n){n=Math.max(0,Math.min(Number(p.stock)||0,n));if(n)cartItems.set(p.id,n);else cartItems.delete(p.id);persistCart();window.ocRefreshLegacyCart?.();}
   function detail(p){
-    let d=document.getElementById("oc-live-detail");if(!d){d=make("dialog","oc-live-detail");d.id="oc-live-detail";document.body.append(d);}
-    d.replaceChildren(); const close=make("button","","← Geri dön");close.type="button";close.onclick=()=>d.close();
-    const photos=make("div","oc-live-photos");for(const path of p.images||[]){const u=imageURL(path);if(u){const image=make("img");image.src=u;image.alt=p.name;photos.append(image);}}
-    const prices=make("p");price(prices,p);
-    d.append(close,make("h2","",p.name),make("p","", [p.brand,p.category,p.subcategory].filter(Boolean).join(" · ")),photos,prices,make("p","",p.stock>0?"Stokta mevcut":"Stokta yok"),make("p","",p.description||""));
-    if(p.stock>0){const a=make("a","oc-live-info","WhatsApp'tan sipariş bilgisi al");a.href="https://wa.me/905530463707?text="+encodeURIComponent("Merhaba, "+p.name+" ürünü hakkında sipariş bilgisi almak istiyorum.");a.target="_blank";a.rel="noopener";d.append(a);}
-    d.showModal();
+    const previous=document.getElementById("maglyProduct");if(previous?.open)previous.close();
+    const el=make("section","oc-store-detail");el.id="maglyProduct";
+    Object.defineProperty(el,"open",{get(){return this.hasAttribute("open");}});
+    el.close=()=>{el.removeAttribute("open");el.remove();document.body.classList.remove("product-view");window.scrollTo(0,0);};
+    const crumb=make("div","mp-top");
+    if(typeof window.ocBreadcrumb==="function")window.ocBreadcrumb(crumb,[p.category,...String(p.subcategory||"").split(" / ").filter(Boolean),p.name].filter(Boolean));
+    else crumb.append(button("mp-back","← Geri dön",el.close));
+    const gallery=make("div","oc-store-gallery"),track=make("div","mp-track"),dots=make("div","mp-dots"), urls=(p.images||[]).map(imageURL).filter(Boolean);
+    urls.forEach((url,i)=>{const img=make("img");img.src=url;img.alt=p.name+" – fotoğraf "+(i+1);img.draggable=false;track.append(img);});
+    if(!urls.length)track.append(make("div","oc-no-photo","Ürün fotoğrafı bulunmuyor."));
+    if(urls.length>1){urls.forEach((_,i)=>{const dot=button("", "",()=>track.scrollTo({left:i*track.clientWidth,behavior:"smooth"}));dot.setAttribute("aria-label","Fotoğraf "+(i+1));dot.setAttribute("aria-current",String(i===0));dots.append(dot);});track.addEventListener("scroll",()=>{const i=Math.round(track.scrollLeft/Math.max(track.clientWidth,1));[...dots.children].forEach((d,j)=>d.setAttribute("aria-current",String(i===j)));},{passive:true});}
+    gallery.append(track,dots);
+    const info=make("div","mp-info");info.append(make("h2","",p.name));
+    const meta=make("p");if(p.brand)meta.append(make("b","",p.brand));
+    if(p.age_groups?.length)meta.append(document.createTextNode((p.brand?" · ":"")+p.age_groups.join(", ")));
+    if(meta.textContent)info.append(meta);
+    const features=make("details"),summary=make("summary","","Ürün Özellikleri");
+    const description=make("p","oc-store-description",p.description||"Ürün açıklaması henüz eklenmedi.");
+    features.append(summary,description);
+    if(p.stock>0){const enquiry=make("a","oc-live-contact","WhatsApp’tan ürün hakkında bilgi al");enquiry.href="https://wa.me/905530463707?text="+encodeURIComponent("Merhaba, "+p.name+" ürünü hakkında bilgi almak istiyorum.");enquiry.target="_blank";enquiry.rel="noopener";features.append(enquiry);}
+    info.append(features);
+    const status=make("p","oc-product-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");info.append(status);
+    const bottom=make("div","mp-bottom"),prices=make("div");if(discounted(p))prices.append(make("del","",tl(p.price)));prices.append(make("strong","",tl(payPrice(p))));
+    const buy=button("buy",p.stock>0?"Sepete Ekle":"Stokta Yok",()=>{
+      const qty=cartItems.get(p.id)||0;if(qty>=p.stock){status.textContent="Sepetinizdeki adet stok sınırına ulaştı.";buy.textContent="Stok sınırına ulaşıldı";setTimeout(()=>{if(el.isConnected)buy.textContent="Sepete Ekle";},1800);return;}
+      setQuantity(p,qty+1);status.textContent="Ürün sepetinize eklendi.";window.maglyAdded?.();
+    });buy.disabled=!(p.stock>0);bottom.append(prices,buy);
+    el.append(crumb,gallery,info,bottom);(document.getElementById("ocCatalog")||home).after(el);el.setAttribute("open","");document.body.classList.add("product-view");window.scrollTo(0,0);
   }
-  function card(p){const a=make("article","oc-live-card");const u=imageURL(p.images?.[0]);if(u){const img=make("img");img.src=u;img.alt=p.name;img.loading="lazy";a.append(img);}a.append(make("h3","",p.name));const prices=make("div");price(prices,p);a.append(prices,make("small","",p.stock>0?"Stokta":"Stokta yok"));const b=make("button","","Ürünü incele");b.type="button";b.onclick=()=>detail(p);a.append(b);return a;}
+  // Render a combined cart only when panel products are in it; the original
+  // Magly-only cart remains intact. Checkout stays disabled as before.
+  window.ocRenderShopCart=({cart,maglyCount,changeMagly})=>{
+    if(!ready||!cartItems.size)return false;
+    const rows=products.filter(p=>cartItems.has(p.id)&&p.stock>0).map(p=>({p,qty:cartItems.get(p.id),set:n=>setQuantity(p,n),open:()=>detail(p),image:imageURL(p.images?.[0])}));
+    if(!rows.length)return false;
+    if(maglyCount)rows.unshift({p:{name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,stock:Infinity},qty:maglyCount,set:n=>changeMagly(n-maglyCount),open:()=>window.showMagly(),image:"/IMG_5414.webp"});
+    const head=make("div","oc-cart-head"),logo=make("img");logo.src="/0CAB359E-AB9C-4FFC-9F89-F7615AF973DA.png";logo.alt="Öncü Oyuncak";head.append(logo,button("oc-back","← Alışverişe Devam Et",()=>cart.close()));
+    const main=make("main","oc-cart-main"),grid=make("div","oc-cart-grid"),items=make("div","oc-store-cart-items");main.append(make("h2","","Sepetim"),grid);grid.append(items);
+    let total=0,original=0,quantity=0;
+    for(const row of rows){const {p,qty,set,open,image}=row;total+=payPrice(p)*qty;original+=Number(p.price)*qty;quantity+=qty;
+      const item=make("section","oc-item"),product=make("div","oc-product"),openProduct=()=>{cart.close();open();};
+      if(image){const img=make("img");img.src=image;img.alt=p.name;img.tabIndex=0;img.setAttribute("role","button");img.setAttribute("aria-label",p.name+" detayını aç");img.onclick=openProduct;img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openProduct();}};product.append(img);}
+      product.append(make("strong","",p.name));
+      const line=make("div","oc-item-line"), controls=make("div","oc-qty"), prices=make("div","oc-price");
+      const minus=button("","−",()=>set(qty-1)),plus=button("","+",()=>set(qty+1));minus.setAttribute("aria-label","Adet azalt");plus.setAttribute("aria-label","Adet artır");plus.disabled=qty>=p.stock;controls.append(minus,make("span","",String(qty)),plus);
+      if(discounted(p))prices.append(make("del","",money.format(Number(p.price)*qty)));prices.append(make("strong","",money.format(payPrice(p)*qty)));line.append(controls,prices);
+      item.append(product,line,button("oc-remove","Ürünü sil",()=>set(0)));items.append(item);
+    }
+    const summary=make("section","oc-summary");summary.append(make("h3","","Sipariş Özeti"));
+    const sum=(label,value,cls="")=>{const d=make("div",cls);d.append(make("span","",label),make("span","",value));summary.append(d);};
+    sum("Ürünler Toplamı ("+quantity+" Adet)",money.format(original));sum("İndirim","−"+money.format(original-total));sum("Kargo","Henüz belirlenmedi");sum("Ürün Toplamı",money.format(total),"oc-total");summary.append(make("p","","Online ödeme henüz aktif değil."));grid.append(summary);
+    const foot=make("div","oc-cart-foot"),cost=make("div");cost.append(make("small","","Ürün Toplamı"),make("strong","",money.format(total)));const checkout=button("","Satın Al →",()=>{});checkout.disabled=true;foot.append(cost,checkout);
+    cart.replaceChildren(head,main,foot);document.querySelector("#cartIcon span").textContent="Sepetim ("+quantity+")";return true;
+  };
+  function card(p){const a=make("article","oc-live-card");const u=imageURL(p.images?.[0]);if(u){const img=make("img");img.src=u;img.alt=p.name;img.loading="lazy";img.style.cursor="pointer";img.onclick=()=>detail(p);a.append(img);}a.append(make("h3","",p.name));const prices=make("div");price(prices,p);a.append(prices,make("small","",p.stock>0?"Stokta":"Stokta yok"));const b=make("button","","Ürünü incele");b.type="button";b.onclick=()=>detail(p);a.append(b);return a;}
   function section(items,title){const area=make("section","oc-live-products");area.append(make("h2","",title));const grid=make("div","oc-live-grid");items.forEach(p=>grid.append(card(p)));area.append(grid);return area;}
   const normalized=s=>String(s||"").trim().toLocaleLowerCase("tr-TR");
   const taxonomy=window.OC_CATEGORIES?{...window.OC_CATEGORIES.tree,Markalar:window.OC_CATEGORIES.brands}:{};
   function paths(branch,prefix=[]){const entries=Array.isArray(branch)?branch.map(x=>[x,[]]):Object.entries(branch||{});return entries.flatMap(([name,children])=>{const path=[...prefix,name];return [path,...paths(children,path)];});}
   function matches(p,path){
     const target=normalized(path), root=normalized(p.category), sub=normalized(p.subcategory);
+    if((window.OC_CATEGORIES?.ageGroups||[]).some(age=>normalized(age)===target))return (p.age_groups||[]).some(age=>normalized(age)===target)||root===target;
     if(target===normalized("Yeni Gelenler"))return true;
     if([normalized("İndirimli Ürünler"),normalized("Özel Fiyatlı Ürünler")].includes(target))return p.sale_price!==null&&Number(p.sale_price)<Number(p.price);
     if(!root)return false;
@@ -45,12 +116,13 @@
   async function run(){
     try {
       for(let from=0;;from+=500){
-        const endpoint=base+"/rest/v1/store_products?select=id,name,brand,category,subcategory,description,price,sale_price,stock,images&status=eq.published&order=created_at.desc,id.desc&limit=500&offset="+from;
+        const endpoint=base+"/rest/v1/store_products?select=id,name,brand,category,subcategory,description,price,sale_price,stock,images,age_groups&status=eq.published&order=created_at.desc,id.desc&limit=500&offset="+from;
         const response=await fetch(endpoint,{cache:"no-store",headers:{apikey:key,Accept:"application/json"}});
         if(!response.ok)throw Error("catalog "+response.status);
         const batch=await response.json();if(!Array.isArray(batch))throw Error("invalid catalog");products.push(...batch);if(batch.length<500)break;
       }
       ready=true;
+      for(const [id,n] of cartItems){const p=products.find(p=>p.id===id);if(!p||p.stock<=0)cartItems.delete(id);else cartItems.set(id,Math.min(n,p.stock));}persistCart();window.ocRefreshLegacyCart?.();
       if(products.length){const newSection=section(products.slice(0,16),"Yeni ürünler"); const anchor=document.getElementById("magly-feature")||home.querySelector(".hero");if(anchor)anchor.after(newSection);else home.prepend(newSection);drawCategory();}
     }catch(e){console.warn("Yeni ürün kataloğu şu anda yüklenemedi.");}
   }

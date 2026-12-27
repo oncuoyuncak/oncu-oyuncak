@@ -532,3 +532,7 @@ window.OC_CATEGORIES = {
     "Mini Brands": []
   }
 };
+
+
+// Exact labels used by the six age tiles on the storefront.
+window.OC_CATEGORIES.ageGroups = ["0-12 Ay","1-2 Yaş","3-5 Yaş","6-9 Yaş","10-12 Yaş","13+ Yaş"];

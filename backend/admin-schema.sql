@@ -14,6 +14,7 @@ create table public.store_products (
   brand text not null default '' check (char_length(brand) <= 100),
   category text not null check (char_length(category) between 1 and 120),
   subcategory text not null default '' check (char_length(subcategory) <= 120),
+  age_groups text[] not null default '{}' check (cardinality(age_groups) <= 6 and array_position(age_groups, null) is null and age_groups <@ array['0-12 Ay','1-2 Yaş','3-5 Yaş','6-9 Yaş','10-12 Yaş','13+ Yaş']::text[]),
   description text not null default '' check (char_length(description) <= 5000),
   price numeric(12,2) not null check (price >= 0),
   sale_price numeric(12,2) check (sale_price >= 0 and sale_price <= price),
@@ -45,3 +46,4 @@ create policy "admin removes own product images" on storage.objects for delete t
 );
 -- After creating the owner's account in Auth (no public signup), grant only that verified UUID:
 -- insert into public.store_admins(user_id) values ('OWNER_AUTH_USER_UUID');
+
