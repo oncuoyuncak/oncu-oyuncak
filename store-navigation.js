@@ -24,7 +24,7 @@
     if(!current||restoring||history.state?.[stateKey]?.key!==current.key)return;
     if(current.view==="photo")return;
     current={...current,y:window.scrollY};
-    if(current.view==="product"){current.index=galleryIndex();current.expanded=!!productEl()?.querySelector("details[open]");}
+    if(current.view==="product"){current.index=galleryIndex();current.expanded=!!productEl()?.querySelector(".mp-info details:not(.oc-product-data)[open]");current.infoExpanded=!!productEl()?.querySelector(".oc-product-data[open]");}
     history.replaceState({...history.state,[stateKey]:current},"");
   }
   function commit(next,replace=false){
@@ -70,7 +70,7 @@
   function restoreProductState(route){
     const p=productEl(),track=p?.querySelector(".mp-track");
     if(track){const i=Math.max(0,Math.min(track.querySelectorAll("img").length-1,route.index||0));track.scrollTo({left:i*track.clientWidth,behavior:"instant"});}
-    const details=p?.querySelector(".mp-info details");if(details)details.open=!!route.expanded;
+    const details=p?.querySelector(".mp-info details:not(.oc-product-data)");if(details)details.open=!!route.expanded;const info=p?.querySelector(".oc-product-data");if(info)info.open=!!route.infoExpanded;
   }
   function render(route){
     const token=++routeToken;restoring=true;
@@ -84,7 +84,7 @@
     const parent=rootFor(route),p=productEl(),isSame=p?.open&&p.dataset.productId===route.id;
     if(!isSame){
       clearProduct();applyBase(parent);
-      if(route.id==="magly"){rawMagly();const el=productEl();if(el)el.dataset.productId="magly";}
+      if(route.id==="magly"){rawMagly();const el=productEl();if(el){el.dataset.productId="magly";window.ocAddLegacyProductInfo?.(el);}}
       else if(!window.ocRenderStoreProduct?.(route.id)){
         if(!window.ocStoreCatalogueLoaded){
           window.addEventListener("oc:catalogue-ready",()=>{if(token===routeToken)render(route)},{once:true});restoring=false;return;
@@ -109,11 +109,11 @@
     if(current?.view!=="product")return;
     const p=productEl(),images=p?.querySelectorAll(".mp-track img");if(!images?.length)return;
     const i=Math.max(0,Math.min(images.length-1,index||0));
-    commit({view:"photo",id:current.id,parent:current.parent,y:window.scrollY,index:i,expanded:!!p.querySelector("details[open]"),canBack:true});
+    commit({view:"photo",id:current.id,parent:current.parent,y:window.scrollY,index:i,expanded:!!p.querySelector(".mp-info details:not(.oc-product-data)[open]"),infoExpanded:!!p.querySelector(".oc-product-data[open]"),canBack:true});
   }
   function closePhoto(){
     if(current?.view!=="photo")return;
-    if(current.canBack)history.back();else commit({view:"product",id:current.id,parent:current.parent,y:current.y,index:current.index,expanded:current.expanded,canBack:false},true);
+    if(current.canBack)history.back();else commit({view:"product",id:current.id,parent:current.parent,y:current.y,index:current.index,expanded:current.expanded,infoExpanded:current.infoExpanded,canBack:false},true);
   }
   function setPhotoIndex(index){
     if(current?.view!=="photo")return;
@@ -122,6 +122,7 @@
   }
   function enhanceProduct(){
     const p=productEl();if(!p||p.dataset.viewerReady)return;p.dataset.viewerReady="true";
+    for(const disclosure of p.querySelectorAll(".mp-info details"))disclosure.addEventListener("toggle",()=>{if(!restoring&&current?.view==="product")remember();});
     const top=p.querySelector(".mp-top"),track=p.querySelector(".mp-track");
     if(top){const back=btn("oc-product-back","Önceki sayfaya dön","‹ Geri",returnFromProduct);top.prepend(back);}
     if(!track||!track.querySelector("img"))return;

@@ -36,7 +36,33 @@
   #cartDialog .oc-store-cart-items{display:grid;gap:12px;min-width:0}
   #cartDialog .oc-qty button:disabled{opacity:.4;cursor:not-allowed}
   @media(min-width:850px){#maglyProduct.oc-store-detail[open]{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start;gap:24px;padding:0 24px 110px!important}#maglyProduct.oc-store-detail .mp-top{grid-column:1/-1}#maglyProduct.oc-store-detail .mp-info{padding:22px 12px}#maglyProduct.oc-store-detail .mp-track img{max-height:min(440px,45dvh)!important}}`;
+  style.textContent+=`
+  #maglyProduct .mp-info details.oc-product-data{padding:0!important;border:1px solid #e2e5ed!important;border-radius:16px;background:#fff;box-shadow:0 4px 14px #19254e08;overflow:hidden}
+  #maglyProduct .mp-info details.oc-product-data > summary{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:18px;color:#d71935!important;font-size:clamp(17px,3.5vw,20px);font-weight:750!important;cursor:pointer;list-style:none}
+  #maglyProduct .mp-info details.oc-product-data > summary::-webkit-details-marker{display:none}
+  #maglyProduct .mp-info details.oc-product-data > summary::after{content:"";float:none;flex:none;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 5px 0;transition:transform .18s}
+  #maglyProduct .mp-info details.oc-product-data[open] > summary::after{transform:rotate(225deg);margin-bottom:-5px}
+  #maglyProduct .oc-product-data dl{margin:0;padding:0 18px 4px}
+  #maglyProduct .oc-product-data:not([open]) > dl{display:none!important}
+  #maglyProduct .oc-product-data dl > div{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;padding:14px 0;border-top:1px solid #edf0f4;font-size:clamp(14px,2.8vw,16px);line-height:1.5;align-items:start}
+  #maglyProduct .oc-product-data dt{font-weight:700;color:#36415b}
+  #maglyProduct .oc-product-data dd{margin:0;color:#19254e;overflow-wrap:anywhere;min-width:0}
+  #maglyProduct .oc-product-data dd.oc-product-brand{color:#d71935;font-weight:650}
+  @media(prefers-reduced-motion:reduce){#maglyProduct .mp-info details.oc-product-data > summary::after{transition:none}}`;
   document.head.append(style);
+  const productData=p=>{
+    const group=make("details","oc-product-data"),list=make("dl");
+    const genders={boy:"Erkek",girl:"Kız",unisex:"Erkek | Kız"};
+    const code=String(p.sku||"").trim();
+    const rows=[
+      ["Marka",p.brand,"oc-product-brand"],
+      ["Cinsiyet",genders[p.gender]],
+      ["Yaş Aralığı",Array.isArray(p.age_groups)?p.age_groups.join(" | "):""],
+      ["Barkod",/^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})$/.test(code)?code:""]
+    ];
+    for(const [label,value,cls] of rows){const row=make("div"),text=String(value||"").trim();row.append(make("dt","",label),make("dd",text?cls:"",text||"Belirtilmedi"));list.append(row);}
+    group.append(make("summary","","Ürün Bilgisi"),list);return group;
+  };
   // The same full-page product shell, breadcrumb and purchase bar as Magly.
   const priceTL=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2});
   const tl=n=>priceTL.format(Number(n))+" TL";
@@ -75,7 +101,7 @@
     const description=make("p","oc-store-description",p.description||"Ürün açıklaması henüz eklenmedi.");
     features.append(summary,description);
     if(p.stock>0){const enquiry=make("a","oc-live-contact","WhatsApp’tan ürün hakkında bilgi al");enquiry.href="https://wa.me/905530463707?text="+encodeURIComponent("Merhaba, "+p.name+" ürünü hakkında bilgi almak istiyorum.");enquiry.target="_blank";enquiry.rel="noopener";features.append(enquiry);}
-    info.append(features);
+    info.append(productData(p),features);
     const status=make("p","oc-product-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");info.append(status);
     const bottom=make("div","mp-bottom"),prices=make("div");if(discounted(p))prices.append(make("del","",tl(p.price)));prices.append(make("strong","",tl(payPrice(p))));
     const buy=button("buy",p.stock>0?"Sepete Ekle":"Stokta Yok",()=>{
@@ -133,7 +159,8 @@
     ["LEGO",{title:"LEGO Ürünleri",icon:"bricks",sort:"popular",legacy:false}],
     ["LEGO Ürünleri",{title:"LEGO Ürünleri",icon:"bricks",sort:"popular",legacy:false}]
   ].map(([label,options])=>[normalized(label),options]));
-  const legacy={id:"magly",legacy:true,name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,age_groups:["3-5 Yaş","6-9 Yaş"],gender:"unisex",popularity_priority:0,bestseller_priority:0};
+  const legacy={id:"magly",legacy:true,brand:"MAGLY",name:"Magly Manyetik Yapı Blokları – 72 Parça",price:2229,sale_price:2000,age_groups:["3-5 Yaş","6-9 Yaş"],gender:"unisex",popularity_priority:0,bestseller_priority:0};
+  window.ocAddLegacyProductInfo=el=>{const info=el?.querySelector(".mp-info");if(info&&!info.querySelector(".oc-product-data"))info.insertBefore(productData(legacy),info.querySelector("details"));};
   const lego=s=>/^lego(?:®|™|\s|$)/.test(normalized(s));
   function matches(p,path){
     const target=normalized(path), root=normalized(p.category), sub=normalized(p.subcategory);
@@ -178,7 +205,7 @@
   async function run(){
     try {
       for(let from=0;;from+=500){
-        const endpoint=base+"/rest/v1/store_products?select=id,name,brand,category,subcategory,description,price,sale_price,stock,images,age_groups,gender,popularity_priority,bestseller_priority,created_at&status=eq.published&order=created_at.desc,id.desc&limit=500&offset="+from;
+        const endpoint=base+"/rest/v1/store_products?select=id,name,brand,sku,category,subcategory,description,price,sale_price,stock,images,age_groups,gender,popularity_priority,bestseller_priority,created_at&status=eq.published&order=created_at.desc,id.desc&limit=500&offset="+from;
         const response=await fetch(endpoint,{cache:"no-store",headers:{apikey:key,Accept:"application/json"}});
         if(!response.ok)throw Error("catalog "+response.status);
         const batch=await response.json();if(!Array.isArray(batch))throw Error("invalid catalog");products.push(...batch);if(batch.length<500)break;
