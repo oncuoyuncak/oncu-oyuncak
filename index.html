@@ -83,19 +83,19 @@ header.head > .oc-winter-snow{position:absolute;inset:0;display:block;width:100%
       .map(el=>el.getBoundingClientRect())
       .filter(r=>r.width>0&&r.height>0)
       .map(r=>({left:r.left-rect.left-3,right:r.right-rect.left+3,top:r.top-rect.top-3,bottom:r.bottom-rect.top+3}));
-    const count=Math.min(80,Math.max(38,Math.round(w*h/3300)));
+    const count=Math.min(120,Math.max(64,Math.round(w*h/2200)));
     while(flakes.length<count) flakes.push(makeFlake(true));
     flakes.length=count;
   }
   function makeFlake(initial) {
     return {x:random(0,Math.max(w,1)),y:initial?random(0,Math.max(h,1)):-14,
-      size:random(2.8,7.5),speed:random(13,34),drift:random(5,16),
-      phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),spin:random(-.25,.25),alpha:random(.66,.98)};
+      size:random(2.0,5.7),speed:random(16,36),drift:random(4,13),
+      phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),spin:random(-.25,.25),alpha:random(.9,1)};
   }
   function crystal(f,x,y,fade) {
     ctx.save();ctx.translate(x,y);ctx.rotate(f.angle);
     ctx.strokeStyle="rgba(255,255,255,"+(f.alpha*fade)+")";
-    ctx.lineWidth=f.size>5?1.05:.78;ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.lineWidth=f.size>4?1.15:.95;ctx.lineCap="round";ctx.lineJoin="round";
     ctx.beginPath();
     for(let i=0;i<6;i++){
       const a=i*Math.PI/3, r=f.size;
@@ -119,7 +119,7 @@ header.head > .oc-winter-snow{position:absolute;inset:0;display:block;width:100%
       if(f.y>h+12){f=flakes[i]=makeFlake(false);}
       const x=f.x+Math.sin(f.phase)*f.drift, y=f.y, r=f.size+2;
       if(protectedAreas.some(a=>x+r>a.left&&x-r<a.right&&y+r>a.top&&y-r<a.bottom)) continue;
-      const fade=Math.min(1,Math.max(0,(h-y)/Math.max(18,h*.36)));
+      const fade=Math.min(1,Math.max(0,(h-y)/Math.max(16,h*.23)));
       if(fade>0) crystal(f,x,y,fade);
     }
     frame=requestAnimationFrame(draw);
