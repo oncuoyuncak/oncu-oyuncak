@@ -29,6 +29,7 @@ header.head .head-tools .head-icon > span{
 header.head .head-tools .head-icon .oc-nav-3d{
   display:block;
   width:clamp(48px,13.5vw,76px);
+  height:auto;
   aspect-ratio:196 / 164;
   object-fit:cover;
   border-radius:24%;
