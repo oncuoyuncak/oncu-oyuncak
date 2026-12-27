@@ -5,7 +5,40 @@ const CONFIG = { url: "https://cbmufpzupfpvegsejack.supabase.co", publishableKey
 const BUCKET = "store-product-images";
 const $ = id => document.getElementById(id);
 const form = $("productForm");
-const labels = {draft:"Taslak", published:"Yayına hazır", archived:"Arşiv"};
+const labels = {draft:"Taslak", published:"Yayında", archived:"Arşiv"};
+// Store categories are shared with the customer navigation, including nested levels.
+const taxonomy = window.OC_CATEGORIES ? {...window.OC_CATEGORIES.tree, Markalar:window.OC_CATEGORIES.brands} : {};
+const categorySelect=form.elements.category, subcategorySelect=form.elements.subcategory;
+function categoryPaths(branch,prefix=[]){
+  const entries=Array.isArray(branch)?branch.map(label=>[label,[]]):Object.entries(branch||{});
+  return entries.flatMap(([label,children])=>{const path=[...prefix,label];return [path,...categoryPaths(children,path)];});
+}
+function option(select,value,label=value){const item=new Option(label,value);select.add(item);}
+function setCategories(category="",subcategory=""){
+  categorySelect.replaceChildren();option(categorySelect,"","Kategori seçin");
+  for(const root of Object.keys(taxonomy)) option(categorySelect,root);
+  if(category&&!Object.hasOwn(taxonomy,category))option(categorySelect,category,category+" (mevcut)");
+  categorySelect.value=category;
+  setSubcategories(subcategory);
+}
+function setSubcategories(value=""){
+  subcategorySelect.replaceChildren();
+  const root=categorySelect.value, paths=categoryPaths(taxonomy[root]);
+  option(subcategorySelect,"",root?"Ana kategori / Tümü":"Önce kategori seçin");
+  for(const path of paths) option(subcategorySelect,path.join(" / "),path.join(" › "));
+  if(value&&!paths.some(p=>p.join(" / ")===value)){
+    const hits=paths.filter(p=>p[p.length-1]===value);
+    if(hits.length===1)value=hits[0].join(" / ");
+    else option(subcategorySelect,value,value+" (mevcut)");
+  }
+  subcategorySelect.value=value;
+  subcategorySelect.disabled=!root;
+}
+function syncSaveLabel(){ $("save").textContent=form.elements.status.value==="published"?"Ürünü yayınla":"Ürünü kaydet"; }
+categorySelect.addEventListener("change",()=>setSubcategories());
+form.elements.status.addEventListener("change",syncSaveLabel);
+setCategories();syncSaveLabel();
+
 const types = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};
 const money = new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"});
 let client, user, products = [], editing = null, kept = [], pending = [], previews = [], busy = false;
@@ -44,9 +77,10 @@ function edit(row=null, scroll=false) {
   $("editorTitle").textContent=row?"Ürünü düzenle":"Yeni ürün";
   $("archive").hidden=!row || row.status==="archived";
   if(row) {
-    for (const key of ["name","brand","sku","category","subcategory","description","price","stock","status"]) form.elements[key].value=row[key]??"";
+    for (const key of ["name","brand","sku","description","price","stock","status"]) form.elements[key].value=row[key]??"";
     form.elements.sale.value=row.sale_price??"";
   }
+  setCategories(row?.category||"",row?.subcategory||"");syncSaveLabel();
   refreshThumbs(); if(typeof selectMode==="function"){selectMode("Manual");$("sourceLink").value="";$("barcodeSearch").value="";$("googleImages").hidden=true;} if(scroll)$("editor").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function draw() {
@@ -261,7 +295,7 @@ form.addEventListener("submit",async e=>{
     attempted=true;
     const result=editing?await client.from("store_products").update(row).eq("id",editing.id).eq("updated_at",editing.updated_at).select("id").maybeSingle():await client.from("store_products").insert(row).select("id").single();
     if(result.error)throw result.error;if(!result.data)throw new Error("Ürün başka bir oturumda değişmiş olabilir. Yenileyip tekrar deneyin.");
-    setBusy(false);edit();await load();message("Ürün başarıyla kaydedildi.","ok");
+    setBusy(false);edit();await load();message(row.status==="published"?"Ürün yayınlandı. Mağaza sayfasını yenileyerek görebilirsiniz.":row.status==="draft"?"Ürün taslak olarak kaydedildi; mağazada görünmez.":"Ürün arşiv olarak kaydedildi.","ok");
   }catch(error){
     if(uploaded.length&&!attempted)await client.storage.from(BUCKET).remove(uploaded).catch(()=>{});
     message("Ürün kaydedilemedi: "+errorText(error),"err");

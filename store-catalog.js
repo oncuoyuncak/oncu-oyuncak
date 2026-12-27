@@ -22,14 +22,31 @@
   function card(p){const a=make("article","oc-live-card");const u=imageURL(p.images?.[0]);if(u){const img=make("img");img.src=u;img.alt=p.name;img.loading="lazy";a.append(img);}a.append(make("h3","",p.name));const prices=make("div");price(prices,p);a.append(prices,make("small","",p.stock>0?"Stokta":"Stokta yok"));const b=make("button","","Ürünü incele");b.type="button";b.onclick=()=>detail(p);a.append(b);return a;}
   function section(items,title){const area=make("section","oc-live-products");area.append(make("h2","",title));const grid=make("div","oc-live-grid");items.forEach(p=>grid.append(card(p)));area.append(grid);return area;}
   const normalized=s=>String(s||"").trim().toLocaleLowerCase("tr-TR");
-  function matches(p,path){const levels=path.split(" / ").map(normalized);const last=levels[levels.length-1];if(last===normalized("Yeni Gelenler"))return true;if(last===normalized("İndirimli Ürünler"))return p.sale_price!==null&&Number(p.sale_price)<Number(p.price);return [p.category,p.subcategory].map(normalized).includes(last);}
+  const taxonomy=window.OC_CATEGORIES?{...window.OC_CATEGORIES.tree,Markalar:window.OC_CATEGORIES.brands}:{};
+  function paths(branch,prefix=[]){const entries=Array.isArray(branch)?branch.map(x=>[x,[]]):Object.entries(branch||{});return entries.flatMap(([name,children])=>{const path=[...prefix,name];return [path,...paths(children,path)];});}
+  function matches(p,path){
+    const target=normalized(path), root=normalized(p.category), sub=normalized(p.subcategory);
+    if(target===normalized("Yeni Gelenler"))return true;
+    if([normalized("İndirimli Ürünler"),normalized("Özel Fiyatlı Ürünler")].includes(target))return p.sale_price!==null&&Number(p.sale_price)<Number(p.price);
+    if(!root)return false;
+    if(target===root)return true;
+    if(sub){
+      const own=root+" / "+sub;
+      if(own===target||own.startsWith(target+" / "))return true;
+      // Compatibility with products previously saved using just a leaf label.
+      const candidates=paths(taxonomy[p.category]).filter(parts=>normalized(parts[parts.length-1])===sub);
+      if(candidates.length===1){const full=root+" / "+normalized(candidates[0].join(" / "));if(full===target||full.startsWith(target+" / "))return true;}
+    }
+    if(target.startsWith(normalized("Markalar")+" / ")&&normalized(p.brand)===target.slice(normalized("Markalar")+" / ".length))return true;
+    return false;
+  }
   function drawCategory(){if(!ready||!activePath)return;const target=document.querySelector("#ocCatalog .oc-list-body");if(!target)return;target.querySelector(".oc-live-products")?.remove();const list=products.filter(p=>matches(p,activePath));if(list.length){for(const p of target.querySelectorAll(":scope > p"))if(p.textContent==="Bu kategoriye henüz ürün eklenmedi.")p.hidden=true;target.append(section(list,"Ürünler"));}}
   if(typeof window.ocCatalog==="function"){const old=window.ocCatalog;window.ocCatalog=function(name,...args){const result=old.call(this,name,...args);activePath=String(name||"");drawCategory();return result;};}
   async function run(){
     try {
       for(let from=0;;from+=500){
         const endpoint=base+"/rest/v1/store_products?select=id,name,brand,category,subcategory,description,price,sale_price,stock,images&status=eq.published&order=created_at.desc,id.desc&limit=500&offset="+from;
-        const response=await fetch(endpoint,{headers:{apikey:key,Accept:"application/json"}});
+        const response=await fetch(endpoint,{cache:"no-store",headers:{apikey:key,Accept:"application/json"}});
         if(!response.ok)throw Error("catalog "+response.status);
         const batch=await response.json();if(!Array.isArray(batch))throw Error("invalid catalog");products.push(...batch);if(batch.length<500)break;
       }
