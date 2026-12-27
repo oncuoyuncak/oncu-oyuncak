@@ -384,7 +384,30 @@ window.OC_CATEGORIES = {
       "Yataklar": []
     },
     "Pilli ve Işıklı Hayvanlar": {},
-    "Spor - Dış Mekan Oyuncakları": {},
+    "Spor - Dış Mekan Oyuncakları": {
+  "Bahçe ve Park Oyuncakları": [
+    "Salıncak ve Kaydıraklar",
+    "Oyun Evleri ve Çadırlar",
+    "Trambolinler",
+    "Tahterevalli ve Zıpzıplar"
+  ],
+  "Tekerlekli ve Sürülebilir Araçlar": [
+    "Akülü Araçlar",
+    "Bisiklet ve Scooterlar",
+    "Paten ve Kaykaylar",
+    "Pedallı Araçlar"
+  ],
+  "Su ve Kum Oyuncakları": [
+    "Şişme Havuz ve Deniz Ürünleri",
+    "Su Tabancaları",
+    "Kum ve Plaj Setleri"
+  ],
+  "Dış Mekan Spor ve Aktivite Oyuncakları": [
+    "Toplar ve Kaleler",
+    "Raket ve Atış Oyunları",
+    "Sokak Oyunları"
+  ]
+},
     "LEGO®": {
       "LEGO® Özel Ürünler": [],
       "Animal Crossing": [],
