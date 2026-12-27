@@ -189,11 +189,15 @@
   const hits=q=>[...products,legacy].filter(p=>match([p.name,p.brand,p.category,p.subcategory,p.sku,p.description].join(" "),q));
   const prefix="Arama: ";
   function searchResults(target,q){
-    target.replaceChildren();
-    const group=make("div","oc-search-chips");cats(q).forEach(p=>group.append(button("",p.join(" / "),()=>window.ocCatalog(p.join(" / "),false))));target.append(group);
-    const items=hits(q);if(items.some(p=>p.legacy)){const b=button("oc-search-hit","Magly Manyetik Yapı Blokları – 72 Parça",()=>window.showMagly());target.append(b);}
-    const live=items.filter(p=>!p.legacy);if(live.length)target.append(section(live,"Arama sonuçları"));
-    if(!items.length&&!group.children.length)target.append(make("p","",ready?"Sonuç bulunamadı.":failed?"Katalog yüklenemedi.":"Ürünler yükleniyor…"));
+    if(!target.querySelector(":scope > h2, :scope > .oc-age-list-heading h2"))target.prepend(make("h2","","Arama sonuçları"));
+    if(!target.querySelector(":scope > .oc-crumb")){const crumb=make("div","oc-crumb");target.prepend(crumb);if(window.ocBreadcrumb)window.ocBreadcrumb(crumb,["Arama: "+q]);}
+    const items=[...new Map(hits(q).map(p=>[p.id,p])).values()];
+    window.ocDrawAgeCatalogue({target,name:prefix+q,title:"Arama sonuçları: "+q,emptyText:"Aramanıza uygun ürün bulunamadı.",items,loaded:ready,failed,actions:{
+      open:p=>p.legacy?window.showMagly():detail(p),
+      add:(p,status)=>p.legacy?window.addMagly():addProduct(p,status),
+      image:p=>p.legacy?"/IMG_5414.webp":imageURL(p.images?.[0])
+    }});
+    const categories=cats(q);if(categories.length){const group=make("div","oc-search-chips");categories.forEach(p=>group.append(button("",p.join(" / "),()=>window.ocCatalog(p.join(" / "),false))));const grid=target.querySelector(".oc-age-products-grid");if(grid)grid.before(group);}
   }
   const form=document.getElementById("searchform"),input=document.getElementById("search");
   if(form&&input){
