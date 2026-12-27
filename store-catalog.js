@@ -7,7 +7,21 @@
   const make=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;};
   const imageURL=p=>typeof p==="string"&&/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/.test(p)?base+"/storage/v1/object/public/store-product-images/"+p:"";
   const style=make("style");
-  style.textContent=".oc-live-products{margin:24px 0;padding:20px;background:#fff;border-radius:18px;border:1px solid #e6e7ef}.oc-live-products h2{font-size:25px;margin-bottom:15px}.oc-live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}.oc-live-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #e3e6ee;border-radius:13px;background:#fff}.oc-live-card img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}.oc-live-card button{border:0;border-radius:9px;padding:10px;background:#19254e;color:#fff;font-weight:700;margin-top:auto}.oc-live-card h3{font-size:15px;line-height:1.3}.oc-live-card del{font-size:13px;color:#777}.oc-live-card small{color:#59627a}.oc-live-price{font-weight:bold;font-size:18px}.oc-live-card .oc-live-price{font-size:16px}@media(max-width:520px){.oc-live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.oc-live-products{padding:12px}.oc-live-card{padding:9px}.oc-live-card h3{font-size:14px}}";
+  style.textContent=`.oc-live-products{margin:20px auto;padding:0 14px;background:transparent;color:#30343a}
+  .oc-live-products h2{font-size:20px;font-weight:650;margin:0 0 14px;letter-spacing:-.35px}
+  .oc-live-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .oc-live-card.magly-tile{display:block;min-width:0;padding:10px 10px 40px}
+  .oc-live-card .magly-card-open{min-height:0;height:auto;cursor:pointer}
+  .oc-live-card .magly-card-open h3{font-size:14px;font-weight:500;line-height:1.4;margin:0;color:#30343a;overflow-wrap:anywhere}
+  .oc-live-card .magly-card-open img{height:auto;aspect-ratio:1;object-fit:contain}
+  .oc-live-card .oc-no-photo{width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:12px;color:#777;background:#fafafa}
+  .oc-live-card .magly-card-open strong{font-size:19px;font-weight:600;white-space:nowrap;color:#30343a}
+  .oc-live-card .oc-live-plus{position:absolute!important;right:10px!important;bottom:10px!important;left:auto!important;top:auto!important;width:29px!important;height:29px!important;min-width:29px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#e51c36!important;color:white!important;font-size:21px!important;line-height:1!important;transform:none!important;cursor:pointer}
+  .oc-live-card .oc-live-plus:disabled{opacity:.45;cursor:not-allowed}
+  .oc-live-card .oc-card-status{display:block;font-size:11px;color:#777;margin:6px 35px 0 0}
+  .oc-live-card .oc-card-status:empty{display:none}
+  @media(max-width:950px){.oc-live-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:600px){.oc-live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.oc-live-card .magly-card-open h3{font-size:14px}}`;
   style.textContent+=`#maglyProduct.oc-store-detail .mp-track{touch-action:pan-x pan-y pinch-zoom!important}
   #maglyProduct.oc-store-detail .mp-track img{max-height:none;aspect-ratio:1;object-fit:contain}
   #maglyProduct.oc-store-detail .mp-info{min-width:0;overflow-wrap:anywhere}
@@ -21,9 +35,8 @@
   #maglyProduct.oc-store-detail .mp-info .oc-product-status:empty{display:none}
   #cartDialog .oc-store-cart-items{display:grid;gap:12px;min-width:0}
   #cartDialog .oc-qty button:disabled{opacity:.4;cursor:not-allowed}
-  @media(min-width:850px){#maglyProduct.oc-store-detail[open]{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start;gap:24px;padding:0 24px 110px!important}#maglyProduct.oc-store-detail .mp-top{grid-column:1/-1}#maglyProduct.oc-store-detail .mp-info{padding:22px 12px}}`;
+  @media(min-width:850px){#maglyProduct.oc-store-detail[open]{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start;gap:24px;padding:0 24px 110px!important}#maglyProduct.oc-store-detail .mp-top{grid-column:1/-1}#maglyProduct.oc-store-detail .mp-info{padding:22px 12px}#maglyProduct.oc-store-detail .mp-track img{max-height:min(440px,45dvh)!important}}`;
   document.head.append(style);
-  function price(el,p){if(p.sale_price!==null&&Number(p.sale_price)<Number(p.price))el.append(make("del","",money.format(p.price)),document.createTextNode(" "));el.append(make("strong","oc-live-price",money.format(p.sale_price??p.price)));}
   // The same full-page product shell, breadcrumb and purchase bar as Magly.
   const priceTL=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2});
   const tl=n=>priceTL.format(Number(n))+" TL";
@@ -34,6 +47,11 @@
   try{const saved=JSON.parse(localStorage.getItem(cartKey)||"[]");if(Array.isArray(saved))for(const [id,n] of saved){if(typeof id==="string"&&Number.isSafeInteger(n)&&n>0)cartItems.set(id,n);}}catch{}
   function persistCart(){try{localStorage.setItem(cartKey,JSON.stringify([...cartItems]));}catch{}}
   function setQuantity(p,n){n=Math.max(0,Math.min(Number(p.stock)||0,n));if(n)cartItems.set(p.id,n);else cartItems.delete(p.id);persistCart();window.ocRefreshLegacyCart?.();}
+  function addProduct(p,status){
+    const qty=cartItems.get(p.id)||0;
+    if(qty>=p.stock){if(status)status.textContent="Stok sınırına ulaşıldı.";return false;}
+    setQuantity(p,qty+1);if(status)status.textContent="";window.maglyAdded?.();return true;
+  }
   function detail(p){
     const previous=document.getElementById("maglyProduct");if(previous?.open)previous.close();
     const el=make("section","oc-store-detail");el.id="maglyProduct";
@@ -59,8 +77,7 @@
     const status=make("p","oc-product-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");info.append(status);
     const bottom=make("div","mp-bottom"),prices=make("div");if(discounted(p))prices.append(make("del","",tl(p.price)));prices.append(make("strong","",tl(payPrice(p))));
     const buy=button("buy",p.stock>0?"Sepete Ekle":"Stokta Yok",()=>{
-      const qty=cartItems.get(p.id)||0;if(qty>=p.stock){status.textContent="Sepetinizdeki adet stok sınırına ulaştı.";buy.textContent="Stok sınırına ulaşıldı";setTimeout(()=>{if(el.isConnected)buy.textContent="Sepete Ekle";},1800);return;}
-      setQuantity(p,qty+1);status.textContent="Ürün sepetinize eklendi.";window.maglyAdded?.();
+      if(!addProduct(p,status)){buy.textContent="Stok sınırına ulaşıldı";setTimeout(()=>{if(el.isConnected)buy.textContent="Sepete Ekle";},1800);}
     });buy.disabled=!(p.stock>0);bottom.append(prices,buy);
     el.append(crumb,gallery,info,bottom);(document.getElementById("ocCatalog")||home).after(el);el.setAttribute("open","");document.body.classList.add("product-view");window.scrollTo(0,0);
   }
@@ -89,7 +106,18 @@
     const foot=make("div","oc-cart-foot"),cost=make("div");cost.append(make("small","","Ürün Toplamı"),make("strong","",money.format(total)));const checkout=button("","Satın Al →",()=>{});checkout.disabled=true;foot.append(cost,checkout);
     cart.replaceChildren(head,main,foot);document.querySelector("#cartIcon span").textContent="Sepetim ("+quantity+")";return true;
   };
-  function card(p){const a=make("article","oc-live-card");const u=imageURL(p.images?.[0]);if(u){const img=make("img");img.src=u;img.alt=p.name;img.loading="lazy";img.style.cursor="pointer";img.onclick=()=>detail(p);a.append(img);}a.append(make("h3","",p.name));const prices=make("div");price(prices,p);a.append(prices,make("small","",p.stock>0?"Stokta":"Stokta yok"));const b=make("button","","Ürünü incele");b.type="button";b.onclick=()=>detail(p);a.append(b);return a;}
+  function card(p){
+    const a=make("article","oc-live-card magly-tile");
+    const open=button("magly-card-open","",()=>detail(p)),u=imageURL(p.images?.[0]);
+    if(u){const img=make("img");img.src=u;img.alt=p.name;img.loading="lazy";open.append(img);}
+    else open.append(make("div","oc-no-photo","Fotoğraf yok"));
+    open.append(make("h3","magly-name",p.name));
+    if(discounted(p)){const old=make("div","magly-old");old.append(make("del","",tl(p.price)));if(Number(p.price)>0){old.append(document.createTextNode(" "),make("span","","%"+Math.round((1-payPrice(p)/Number(p.price))*100)));}open.append(old);}
+    open.append(make("strong","",tl(payPrice(p))));
+    const status=make("small","oc-card-status",p.stock>0?"":"Stokta yok");status.setAttribute("role","status");
+    const plus=button("oc-live-plus","+",()=>addProduct(p,status));plus.setAttribute("aria-label",p.name+" ürününü sepete ekle");plus.disabled=!(p.stock>0);
+    a.append(open,status,plus);return a;
+  }
   function section(items,title){const area=make("section","oc-live-products");area.append(make("h2","",title));const grid=make("div","oc-live-grid");items.forEach(p=>grid.append(card(p)));area.append(grid);return area;}
   const normalized=s=>String(s||"").trim().toLocaleLowerCase("tr-TR");
   const taxonomy=window.OC_CATEGORIES?{...window.OC_CATEGORIES.tree,Markalar:window.OC_CATEGORIES.brands}:{};
@@ -123,7 +151,7 @@
       }
       ready=true;
       for(const [id,n] of cartItems){const p=products.find(p=>p.id===id);if(!p||p.stock<=0)cartItems.delete(id);else cartItems.set(id,Math.min(n,p.stock));}persistCart();window.ocRefreshLegacyCart?.();
-      if(products.length){const newSection=section(products.slice(0,16),"Yeni ürünler"); const anchor=document.getElementById("magly-feature")||home.querySelector(".hero");if(anchor)anchor.after(newSection);else home.prepend(newSection);drawCategory();}
+      if(products.length){const newSection=section(products.slice(0,16),"Yeni Ürünler"); const anchor=document.getElementById("magly-feature")||home.querySelector(".hero");if(anchor)anchor.after(newSection);else home.prepend(newSection);drawCategory();}
     }catch(e){console.warn("Yeni ürün kataloğu şu anda yüklenemedi.");}
   }
   run();
