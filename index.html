@@ -119,4 +119,30 @@ header.head>.wrap>.search input{font-size:clamp(16px,3.6vw,17px)!important;min-w
  #ocCatalog .oc-age-product-card{padding:8px!important}
  #ocCatalog .oc-age-toolbar-btn{padding-inline:6px!important}
 }
+</style><style id="oc-desktop-centered-winter">
+/* Desktop only: centered search/navigation, original winter artwork at far right. */
+@media (min-width:901px){
+ header.head>.wrap{
+  grid-template-columns:minmax(0,1fr) minmax(0,44%) minmax(0,1fr)!important;
+  column-gap:0!important;
+ }
+ header.head>.wrap>.brand-row{
+  grid-column:1/-1!important;grid-row:1/3!important;
+  align-self:stretch!important;aspect-ratio:auto!important;
+  min-height:clamp(110px,calc((100vw - 72px)*.1324),156px);
+  overflow:visible!important;pointer-events:none;
+ }
+ header.head .brand-row .logo.oc-clean-winter-logo{
+  width:28%!important;max-width:28%!important;pointer-events:auto;
+ }
+ header.head .oc-winter-scene{
+  right:min(0px,calc((1248px - 100vw)/2));width:18%;
+ }
+ header.head .oc-winter-bird{
+  left:auto;right:calc(12% + min(0px,(1248px - 100vw)/2));
+ }
+ header.head>.wrap>.search,header.head>.wrap>.head-tools{
+  grid-column:2!important;position:relative;z-index:3;justify-self:center;
+ }
+}
 </style></body></html>
