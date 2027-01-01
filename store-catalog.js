@@ -5,7 +5,8 @@
   const home=document.querySelector("body > main.wrap"); if(!home)return;
   let products=[], activePath="", ready=false, failed=false;
   const make=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;};
-  const imageURL=p=>typeof p==="string"&&/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/.test(p)?base+"/storage/v1/object/public/store-product-images/"+p:"";
+  const babyhopePathOK=p=>typeof p==="string"&&/^\/assets\/babyhope\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/.test(p);
+  const imageURL=p=>babyhopePathOK(p)?p:typeof p==="string"&&/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/.test(p)?base+"/storage/v1/object/public/store-product-images/"+p:"";
   const style=make("style");
   style.textContent=`.oc-live-products{margin:20px auto;padding:0 14px;background:transparent;color:#30343a}
   .oc-live-products h2{font-size:20px;font-weight:650;margin:0 0 14px;letter-spacing:-.35px}

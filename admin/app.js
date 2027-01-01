@@ -68,8 +68,10 @@ function setBusy(value) {
   busy = value;
   [$("save"), $("reset"), $("reload"), $("archive"), $("newProduct"), $("logout"), $("images"), $("linkScan"), $("barcodeLookup"), $("modeManual"), $("modeLink"), $("modeBarcode")].forEach(el=>el.disabled=value);
 }
-function pathOK(path) { return typeof path==="string" && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/.test(path); }
-function imageURL(path) { return pathOK(path) ? client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : ""; }
+function storagePathOK(path) { return typeof path==="string" && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/.test(path); }
+function babyhopePathOK(path) { return typeof path==="string" && /^\/assets\/babyhope\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/.test(path); }
+function pathOK(path) { return storagePathOK(path)||babyhopePathOK(path); }
+function imageURL(path) { return babyhopePathOK(path) ? path : storagePathOK(path) ? client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : ""; }
 function node(tag, cls, text) { const item=document.createElement(tag); if(cls)item.className=cls; if(text!=null)item.textContent=text; return item; }
 function refreshThumbs() {
   previews.forEach(URL.revokeObjectURL); previews=[];
@@ -176,7 +178,7 @@ function ownURL(value,base=location.origin+"/"){
     const projectURL=new URL(CONFIG.url);
     if(u.origin===projectURL.origin&&u.pathname.startsWith("/storage/v1/object/public/store-product-images/")){
       const path=u.pathname.split("/store-product-images/")[1];
-      if(!pathOK(path))return null;
+      if(!storagePathOK(path))return null;
       u.hash="";u.search="";return u;
     }
   }catch{}
