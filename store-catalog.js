@@ -50,6 +50,15 @@
   #maglyProduct .oc-product-data dd{margin:0;color:#19254e;overflow-wrap:anywhere;min-width:0}
   #maglyProduct .oc-product-data dd.oc-product-brand{color:#d71935;font-weight:650}
   @media(prefers-reduced-motion:reduce){#maglyProduct .mp-info details.oc-product-data > summary::after{transition:none}}`;
+  style.textContent+=`
+  #maglyProduct .oc-color-options{margin:16px 0 20px;min-width:0}
+  #maglyProduct .oc-color-options h3{font-size:15px;font-weight:700;margin:0 0 10px;color:#30343a}
+  #maglyProduct .oc-color-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(76px,100%),1fr));gap:8px}
+  #maglyProduct .oc-color-choice{border:1px solid #dfe3eb!important;background:#fff!important;color:#30343a!important;border-radius:10px!important;padding:7px 4px!important;display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;cursor:pointer;box-sizing:border-box;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:12px!important}
+  #maglyProduct .oc-color-choice[aria-current="true"]{border:2px solid #d71935!important;padding:6px 3px!important;color:#b31129!important;background:#fff8f9!important;font-weight:700}
+  #maglyProduct .oc-color-choice img{width:100%;max-width:76px;height:62px;object-fit:contain;display:block}
+  #maglyProduct .oc-color-choice:focus-visible{outline:2px solid #d71935;outline-offset:2px}
+`;
   document.head.append(style);
   const productData=p=>{
     const group=make("details","oc-product-data"),list=make("dl");
@@ -81,6 +90,26 @@
   }
   function detail(p){if(window.ocNavigateProduct)return window.ocNavigateProduct(p.id);return renderDetail(p);}
   window.ocRenderStoreProduct=id=>{const product=products.find(p=>p.id===id);if(!product)return false;renderDetail(product);return true;};
+
+  // Babyhope variants are independent panel products; group only identical
+  // model titles, changing the route rather than swapping price/stock locally.
+  function colorOptions(p){
+    if(String(p.brand||"").toLocaleLowerCase("tr-TR")!=="babyhope")return null;
+    const split=n=>String(n||"").match(/^(Babyhope .+ Akülü (?:Motor|Araba)) – (.+)$/u);
+    const current=split(p.name);if(!current)return null;
+    const variants=products.map(q=>({q,m:split(q.name)})).filter(({q,m})=>m&&m[1]===current[1]&&String(q.brand||"").toLocaleLowerCase("tr-TR")==="babyhope").sort((a,b)=>a.m[2].localeCompare(b.m[2],"tr"));
+    if(variants.length<2)return null;
+    const section=make("section","oc-color-options"),heading=make("h3","","Renk Seçenekleri"),grid=make("div","oc-color-grid");
+    section.setAttribute("aria-label","Renk seçenekleri");
+    for(const {q,m} of variants){
+      const selected=q.id===p.id,b=button("oc-color-choice","",()=>{if(!selected)detail(q);});
+      b.setAttribute("aria-label",m[2]+(selected?" – seçili":" – rengi seç"));
+      if(selected)b.setAttribute("aria-current","true");
+      const url=imageURL(q.images?.[0]);if(url){const img=make("img");img.src=url;img.alt="";img.loading="lazy";b.append(img);}
+      b.append(make("span","",m[2]));grid.append(b);
+    }
+    section.append(heading,grid);return section;
+  }
   function renderDetail(p){
     const previous=document.getElementById("maglyProduct");if(previous?.open)previous.close();
     const el=make("section","oc-store-detail");el.id="maglyProduct";el.dataset.productId=p.id;
@@ -98,6 +127,7 @@
     const meta=make("p");if(p.brand)meta.append(make("b","",p.brand));
     if(p.age_groups?.length)meta.append(document.createTextNode((p.brand?" · ":"")+p.age_groups.join(", ")));
     if(meta.textContent)info.append(meta);
+    const colors=colorOptions(p);if(colors)info.append(colors);
     const features=make("details"),summary=make("summary","","Ürün Özellikleri");
     const description=make("p","oc-store-description",p.description||"Ürün açıklaması henüz eklenmedi.");
     features.append(summary,description);
